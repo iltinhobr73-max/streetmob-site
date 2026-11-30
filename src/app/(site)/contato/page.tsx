@@ -4,15 +4,17 @@ import type { Metadata } from "next";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { HoursList } from "@/components/store/HoursList";
 import { OpenStatus } from "@/components/store/OpenStatus";
-import { store } from "@/config/store";
 import { getStoreSettings } from "@/lib/storeSettings";
 import { whatsappLink } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Contato",
-  description: `Fale com a Streetmob pelo WhatsApp ${store.whatsapp.display}, siga ${store.instagram.handle} e visite a loja em ${store.cityLabel}.`,
-  alternates: { canonical: "/contato" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getStoreSettings();
+  return {
+    title: "Contato",
+    description: `Fale com ${settings.name} pelo WhatsApp ${settings.phoneDisplay}, siga ${settings.instagramHandle} e visite a loja em ${settings.address}.`,
+    alternates: { canonical: "/contato" },
+  };
+}
 
 function channelsFor(settings: Awaited<ReturnType<typeof getStoreSettings>>) {
   return [
