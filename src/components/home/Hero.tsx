@@ -1,85 +1,59 @@
-import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 import { WhatsAppIcon } from "@/components/icons";
 import { whatsappLink } from "@/lib/format";
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
-
 import { ExploreButton } from "./ExploreButton";
-import { HeroVideo } from "./HeroVideo";
 
-/**
- * Abertura editorial: mais contraste e foco no produto real da loja.
- * Mantém o vídeo e o poster originais, sem recriar ou substituir imagens.
- */
-export function Hero({ settings }: { settings: StoreSettings }) {
+/** A imagem vem do próprio catálogo; nenhum arquivo do veículo é editado. */
+export function Hero({ settings, photo, model }: { settings: StoreSettings; photo?: string; model?: string }) {
   return (
-    <section
-      aria-labelledby="hero-titulo"
-      className="relative isolate min-h-[740px] overflow-hidden bg-ink sm:min-h-[780px] lg:min-h-[700px] lg:h-[min(880px,100svh)]"
-    >
-      <HeroVideo />
-
-      {/* As máscaras preservam a cena original, dando contraste às informações. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#070807_0%,rgb(7_8_7/0.98)_11%,rgb(7_8_7/0.68)_31%,rgb(7_8_7/0.06)_56%,rgb(7_8_7/0.75)_79%,#070807_100%)] lg:hidden"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#070807_0%,rgb(7_8_7/0.99)_22%,rgb(7_8_7/0.93)_39%,rgb(7_8_7/0.35)_64%,transparent_100%),linear-gradient(180deg,rgb(7_8_7/0.3)_0%,transparent_34%,transparent_78%,#070807_100%)] lg:block"
-      />
-
-      <div className="container-x relative z-10 flex min-h-[740px] flex-col pt-28 pb-9 sm:min-h-[780px] sm:pt-32 lg:h-full lg:min-h-[700px] lg:justify-center lg:pt-20 lg:pb-20">
-        <div className="max-w-xl lg:max-w-[610px]">
-          <div className="inline-flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.19em] text-volt uppercase sm:text-xs">
-            <span className="block h-px w-7 bg-volt" aria-hidden="true" />
-            Streetmob · Mobilidade elétrica
-          </div>
-
-          <h1
-            id="hero-titulo"
-            className="mt-6 max-w-[13ch] font-display text-[clamp(3.1rem,9vw,6rem)] leading-[0.93] font-extrabold tracking-[-0.018em] text-chalk uppercase [text-wrap:balance] sm:mt-7 lg:max-w-[12ch]"
-          >
+    <section aria-labelledby="hero-titulo" className="relative isolate overflow-hidden bg-[#0b0d0b]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_74%_50%,rgb(143_227_58/0.055),transparent_53%)]" aria-hidden="true" />
+      <div className="container-x relative grid min-h-[690px] items-center gap-5 pt-28 pb-12 sm:min-h-[740px] lg:min-h-[650px] lg:grid-cols-[minmax(0,0.93fr)_minmax(0,1.07fr)] lg:gap-10 lg:pt-28 lg:pb-20">
+        <div className="relative z-10 max-w-[580px] lg:py-12">
+          <p className="flex items-center gap-3 text-xs font-bold tracking-[0.19em] text-volt uppercase">
+            <span className="h-px w-7 bg-volt" aria-hidden="true" />
+            STREETMOB · MOBILIDADE ELÉTRICA
+          </p>
+          <h1 id="hero-titulo" className="mt-6 max-w-[15ch] font-display text-[clamp(3.1rem,7.2vw,5.5rem)] leading-[0.98] font-extrabold tracking-[-0.015em] text-chalk uppercase [text-wrap:balance]">
             {settings.heroTitle}
           </h1>
-
-          <p className="mt-6 max-w-[39ch] text-base leading-relaxed text-chalk/85 sm:text-lg lg:mt-7">
+          <p className="mt-6 max-w-[43ch] text-base leading-relaxed text-[#c5cbc3] sm:text-lg">
             {settings.heroSubtitle}
           </p>
-
-          <p className="mt-4 text-sm font-medium tracking-wide text-fog">
-            Bicicletas elétricas <span className="mx-1 text-volt">·</span> Scooters <span className="mx-1 text-volt">·</span> Motinhas
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <ExploreButton target="#explorar" />
+            <a href={whatsappLink(undefined, settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full border border-white/20 bg-transparent text-sm sm:w-auto">
+              <WhatsAppIcon size={19} /> Falar com a Streetmob
+            </a>
+          </div>
+          <p className="mt-7 flex items-center gap-2 text-xs text-fog sm:text-sm">
+            <MapPin size={16} aria-hidden="true" className="text-volt" /> {settings.address}
           </p>
         </div>
 
-        <div className="mt-auto flex w-full max-w-xl flex-col gap-3 pt-10 sm:flex-row sm:items-center lg:mt-10 lg:pt-0">
-          <ExploreButton target="#explorar" />
-          <a
-            href={whatsappLink(undefined, settings.whatsapp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-ghost min-h-13 w-full border border-white/20 bg-ink/60 px-6 text-sm backdrop-blur-md sm:w-auto"
-          >
-            <WhatsAppIcon size={19} />
-            Conversar com a loja
-          </a>
-        </div>
-
-        <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-fog sm:text-sm lg:absolute lg:inset-x-8 lg:bottom-8">
-          <span className="inline-flex items-center gap-2">
-            <MapPin size={15} className="text-volt" aria-hidden="true" />
-            {settings.address}
-          </span>
-          <a href="#explorar" className="inline-flex shrink-0 items-center gap-2 text-chalk/80 transition-colors hover:text-volt">
-            Conheça os modelos
-            <ArrowDown size={16} aria-hidden="true" />
-          </a>
+        <div className="relative mx-auto flex w-full max-w-[650px] flex-col lg:max-w-none">
+          <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#181c18] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
+            <Image
+              src={photo || "/img/loja.jpg"}
+              alt={model ? `Veículo Streetmob: ${model}` : "Interior da loja Streetmob"}
+              fill
+              priority
+              sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 50vw, 100vw"
+              className="object-contain"
+            />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4 text-sm">
+            <span className="min-w-0 truncate font-medium text-fog">{model ? `Em destaque · ${model}` : "Conheça a Streetmob"}</span>
+            <Link href="/modelos" className="inline-flex shrink-0 items-center gap-2 font-semibold text-volt transition-colors hover:text-volt-soft">
+              Ver catálogo <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
-
-      <a href="/modelos" aria-label="Ver o catálogo completo" className="absolute right-5 top-28 z-10 hidden items-center gap-2 text-sm text-chalk/70 transition-colors hover:text-volt xl:inline-flex">
-        Catálogo completo <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
     </section>
   );
 }
