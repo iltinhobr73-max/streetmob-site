@@ -196,11 +196,12 @@ export async function discardUploads(urls: string[]): Promise<void> {
   const paths = urls.map(storagePath).filter((p): p is string => p !== null);
   if (!paths.length) return;
   // Nunca apagar uma imagem atualmente referenciada por um produto ou banner.
-  const [products, banners] = await Promise.all([
+  const [products, banners, settings] = await Promise.all([
     supabase.from("produtos").select("fotos"),
     supabase.from("banners").select("imagem_url"),
+    supabase.from("configuracoes_loja").select("dados").eq("id", 1).maybeSingle(),
   ]);
-  if (products.error || banners.error) return; // na dúvida, preservar
+  if (products.error || banners.error || settings.error) return; // na dúvida, preservar // na dúvida, preservar
   const used = new Set<string>();
   for (const product of products.data ?? []) {
     for (const url of product.fotos ?? []) {
@@ -211,6 +212,11 @@ export async function discardUploads(urls: string[]): Promise<void> {
   for (const banner of banners.data ?? []) {
     const path = storagePath(banner.imagem_url);
     if (path) used.add(path);
+  }
+  const logo = (settings.data?.dados as { logoUrl?: string } | null)?.logoUrl;
+  if (logo) {
+    const logoPath = storagePath(logo);
+    if (logoPath) used.add(logoPath);
   }
   const safe = paths.filter((p) => !used.has(p));
   if (safe.length) await supabase.storage.from(STORAGE_BUCKET).remove(safe);
