@@ -309,8 +309,9 @@ html.lenis body {
   .hero-stage {
     position: absolute;
     left: 50%;
-    bottom: 17svh;
-    height: 40svh;
+    bottom: 17%;
+    /* Celular: cabe entre o texto do topo (~340px) e o botão, sem passar por trás das letras. */
+    height: clamp(170px, calc(83% - 340px), 40%);
     aspect-ratio: 396 / 665;
     translate: -50% 0;
     transform-origin: 50% 90%;
