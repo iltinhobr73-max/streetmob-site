@@ -19,7 +19,7 @@ export default async function HomePage() {
   const [categories, banners, featured, settings] = await Promise.all([getCategories(), getBanners(), getFeatured(), getStoreSettings()]);
   // Nunca usar fotos de demonstração na hero. Com Supabase ativo, a primeira foto real cadastrada pode aparecer.
   const heroProduct = process.env.CATALOG_SOURCE === "supabase"
-    ? featured.find((p) => p.fotos.length > 0 && p.status !== "vendido")
+    ? featured.find((p) => /\bgt[-\s]?s\b/i.test(p.nome) && p.fotos.length > 0 && p.status !== "vendido")
     : undefined;
 
   // Sem banners cadastrados, o carrossel mostra os produtos em destaque.

@@ -18,7 +18,10 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     // Fotos cadastradas no painel (Supabase Storage).
-    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      { protocol: "https", hostname: "www.lafbrasil.com.br", pathname: "/_next/image" },
+    ],
   },
   turbopack: {
     rules: {
