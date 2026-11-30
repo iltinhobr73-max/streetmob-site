@@ -350,13 +350,8 @@ export async function saveStoreSettings(input: StoreSettings): Promise<ActionRes
       return { ok: false, error: `O campo ${key} precisa de um link HTTPS válido.` };
     }
   }
-  if (values.logoUrl && !values.logoUrl.startsWith("/")) {
-    try {
-      const url = new URL(values.logoUrl);
-      if (url.protocol !== "https:") throw new Error();
-    } catch {
-      return { ok: false, error: "Logo inválida. Use uma imagem enviada pelo painel." };
-    }
+  if (values.logoUrl !== "/img/logo.png" && !storagePath(values.logoUrl)) {
+    return { ok: false, error: "Para alterar a logo, envie a imagem pelo painel." };
   }
   if (!Array.isArray(values.hours) || values.hours.length < 1 || values.hours.length > 7) {
     return { ok: false, error: "Horários inválidos." };
