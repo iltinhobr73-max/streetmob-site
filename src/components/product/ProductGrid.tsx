@@ -4,6 +4,7 @@ import type { Product } from "@/lib/catalog/types";
 import { ProductCard } from "./ProductCard";
 
 export const COLUMNS = {
+  2: "sm:grid-cols-2",
   3: "sm:grid-cols-2 lg:grid-cols-3",
   4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
 } as const;
