@@ -5,7 +5,7 @@ import { store } from "@/config/store";
 
 import { ExploreButton } from "./ExploreButton";
 import { HeroScrollFade } from "./HeroScrollFade";
-import { HeroVideo } from "./HeroVideo";
+import { HeroScooter } from "./HeroScooter";
 
 const HEADLINE = store.slogans.hero.split(" ");
 
@@ -22,18 +22,10 @@ const delay = (s: number) => ({ animationDelay: `${s}s` });
 export function Hero() {
   return (
     <section aria-labelledby="hero-titulo" className="relative isolate h-svh min-h-[640px] overflow-hidden bg-ink">
-      <HeroVideo />
+      <HeroScooter />
 
-      {/* Celular: escurece o topo (texto) e a base, deixando a scooter no centro. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink)_0%,var(--color-ink)_12%,rgb(7_8_7/0.6)_36%,rgb(7_8_7/0)_56%,rgb(7_8_7/0.2)_74%,var(--color-ink)_100%)] lg:hidden"
-      />
-      {/* Desktop: escurece a esquerda (texto) e a base. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(7_8_7/0.85)_30%,rgb(7_8_7/0)_58%),linear-gradient(180deg,rgb(7_8_7/0.5)_0%,transparent_20%,transparent_75%,var(--color-ink)_100%)] lg:block"
-      />
+      {/* Só a base escurece, para a cena terminar suave no preto da próxima seção. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,transparent,var(--color-ink))]" />
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
         {STREAKS.map((s) => (
