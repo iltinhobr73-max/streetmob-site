@@ -5,7 +5,7 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
@@ -35,9 +35,17 @@ function FavoritesLink({ onClick }: { onClick?: () => void }) {
   );
 }
 
+const noopSubscribe = () => () => {};
+
 export function Header() {
   const settings = useStoreSettings();
-  const pathname = usePathname();
+  const routerPath = usePathname();
+  // O destaque do link atual e o fundo transparente da página inicial só são
+  // aplicados depois de a página carregar no navegador. Assim o HTML do servidor
+  // nunca difere do navegador (na Vercel o servidor pode ver outro endereço
+  // para "/", o que causava o erro de hidratação #418).
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const pathname = hydrated ? routerPath : null;
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -45,9 +53,9 @@ export function Header() {
   const lastY = useRef(0);
 
   // Fecha o menu sempre que a página muda (inclusive com voltar/avançar do navegador).
-  const [menuPath, setMenuPath] = useState(pathname);
-  if (menuPath !== pathname) {
-    setMenuPath(pathname);
+  const [menuPath, setMenuPath] = useState(routerPath);
+  if (menuPath !== routerPath) {
+    setMenuPath(routerPath);
     setOpen(false);
   }
 
@@ -66,9 +74,11 @@ export function Header() {
   // Menu aberto: trava o scroll da página e fecha com Esc.
   useOverlay(open, () => setOpen(false));
 
-  const transparent = pathname === "/" && !scrolled && !open;
+  // Antes de carregar, começa transparente (a maioria das visitas chega pela página inicial).
+  const transparent = (pathname === null || pathname === "/") && !scrolled && !open;
   const close = () => setOpen(false);
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.includes("?") && pathname.startsWith(href));
+  const isActive = (href: string) =>
+    pathname !== null && (href === "/" ? pathname === "/" : !href.includes("?") && pathname.startsWith(href));
 
   return (
     <>
