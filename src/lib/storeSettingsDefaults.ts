@@ -1,6 +1,6 @@
 import { store } from "@/config/store";
 
-export type ShopHours = { label: string; days: number[]; open: string | null; close: string | null };
+export type ShopHours = { label: string; days: readonly number[]; open: string | null; close: string | null };
 export interface StoreSettings {
   name: string;
   description: string;
