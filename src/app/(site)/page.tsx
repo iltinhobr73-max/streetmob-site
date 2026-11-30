@@ -17,11 +17,6 @@ import { productPath } from "@/lib/format";
 
 export default async function HomePage() {
   const [categories, banners, featured, settings] = await Promise.all([getCategories(), getBanners(), getFeatured(), getStoreSettings()]);
-  // Nunca usar fotos de demonstração na hero. Com Supabase ativo, a primeira foto real cadastrada pode aparecer.
-  const heroProduct = process.env.CATALOG_SOURCE === "supabase"
-    ? featured.find((p) => /\bgt[-\s]?s\b/i.test(p.nome) && p.fotos.length > 0 && p.status !== "vendido")
-    : undefined;
-
   // Sem banners cadastrados, o carrossel mostra os produtos em destaque.
   const slides: Banner[] = banners.length
     ? banners
@@ -38,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero settings={settings} photo={heroProduct?.fotos[0]} model={heroProduct?.nome} />
+      <Hero settings={settings} />
       <CategoryCards categories={categories} />
       {featured.length > 0 && (
         <section id="destaques" aria-labelledby="destaques-titulo" className="scroll-mt-20 bg-ink py-20 sm:py-28">
