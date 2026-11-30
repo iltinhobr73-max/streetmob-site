@@ -16,8 +16,8 @@ export function priceLabel(p: Product): string {
   return formatPrice(effectivePrice(p)) ?? "Consulte";
 }
 
-export function whatsappLink(message: string = store.whatsapp.defaultMessage): string {
-  return `https://wa.me/${store.whatsapp.number}?text=${encodeURIComponent(message)}`;
+export function whatsappLink(message: string = store.whatsapp.defaultMessage, number: string = store.whatsapp.number): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 /** Endereço completo (com domínio) para um caminho do site. */
@@ -37,8 +37,9 @@ export function categoryPath(categoria: Category): string {
   return `/modelos?categoria=${categoria}`;
 }
 
-export function productWhatsappLink(p: Product): string {
+export function productWhatsappLink(p: Product, number?: string): string {
   return whatsappLink(
-    `Olá, Streetmob! Vi no site e tenho interesse no modelo *${p.nome}* (${priceLabel(p)}). Ainda está disponível? ${productUrl(p.slug)}`,
+    `Olá! Tenho interesse no veículo *${p.nome}* (${priceLabel(p)}). Gostaria de saber mais sobre disponibilidade e condições de pagamento. ${productUrl(p.slug)}`,
+    number,
   );
 }

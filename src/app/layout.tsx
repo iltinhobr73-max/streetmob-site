@@ -3,6 +3,7 @@ import { Barlow_Condensed, DM_Sans } from "next/font/google";
 
 import { MotionProvider } from "@/components/layout/MotionProvider";
 import { store } from "@/config/store";
+import { getStoreSettings } from "@/lib/storeSettings";
 
 import "./globals.css";
 
@@ -21,17 +22,17 @@ const sans = DM_Sans({
   display: "swap",
 });
 
-const description =
-  "Bicicletas, scooters e motinhas elétricas em Pedro Leopoldo / MG. Veja os modelos, preços e fale com a Streetmob pelo WhatsApp.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(store.siteUrl),
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getStoreSettings();
+  const description = `${settings.description}. Veja os modelos, preços e fale com ${settings.name} pelo WhatsApp.`;
+  return {
+    metadataBase: new URL(store.siteUrl),
   title: {
-    default: "Streetmob | Bicicletas, scooters e motinhas elétricas em Pedro Leopoldo",
-    template: "%s | Streetmob",
+    default: `${settings.name} | Mobilidade elétrica`,
+    template: `%s | ${settings.name}`,
   },
   description,
-  applicationName: "Streetmob",
+  applicationName: settings.name,
   keywords: [
     "bicicleta elétrica",
     "scooter elétrica",
@@ -44,19 +45,20 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    siteName: "Streetmob",
-    title: "Streetmob | Mobilidade elétrica em Pedro Leopoldo",
+    siteName: settings.name,
+    title: `${settings.name} | Mobilidade elétrica`,
     description,
     images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "Scooter elétrica no showroom da Streetmob" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Streetmob | Mobilidade elétrica em Pedro Leopoldo",
+    title: `${settings.name} | Mobilidade elétrica`,
     description,
     images: ["/img/og.jpg"],
   },
   formatDetection: { telephone: false },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#070807",

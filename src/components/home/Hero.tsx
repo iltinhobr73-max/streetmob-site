@@ -1,97 +1,59 @@
-import { ChevronDown } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
-import { store } from "@/config/store";
-
+import { WhatsAppIcon } from "@/components/icons";
+import { whatsappLink } from "@/lib/format";
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { ExploreButton } from "./ExploreButton";
-import { HeroScrollFade } from "./HeroScrollFade";
-import { HeroVideo } from "./HeroVideo";
 
-const HEADLINE = store.slogans.hero.split(" ");
-
-// Desktop: linhas de LED que estendem para a tela toda as luzes que acendem no
-// vídeo. (No celular o vídeo ocupa a tela e já tem as próprias linhas.)
-const STREAKS = [
-  { top: "24%", width: "70vw", angle: "-24deg", delay: 0.05 },
-  { top: "60%", width: "55vw", angle: "-31deg", delay: 0.3 },
-  { top: "42%", width: "85vw", angle: "18deg", delay: 0.55 },
-];
-
-const delay = (s: number) => ({ animationDelay: `${s}s` });
-
-export function Hero() {
+/** A imagem vem do próprio catálogo; nenhum arquivo do veículo é editado. */
+export function Hero({ settings, photo, model }: { settings: StoreSettings; photo?: string; model?: string }) {
   return (
-    <section aria-labelledby="hero-titulo" className="relative isolate h-svh min-h-[640px] overflow-hidden bg-ink">
-      <HeroVideo />
-
-      {/* Celular: escurece o topo (texto) e a base, deixando a scooter no centro. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink)_0%,var(--color-ink)_12%,rgb(7_8_7/0.6)_36%,rgb(7_8_7/0)_56%,rgb(7_8_7/0.2)_74%,var(--color-ink)_100%)] lg:hidden"
-      />
-      {/* Desktop: escurece a esquerda (texto) e a base. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(7_8_7/0.85)_30%,rgb(7_8_7/0)_58%),linear-gradient(180deg,rgb(7_8_7/0.5)_0%,transparent_20%,transparent_75%,var(--color-ink)_100%)] lg:block"
-      />
-
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
-        {STREAKS.map((s) => (
-          <span
-            key={s.top}
-            className="led hero-streak left-1/2 -ml-[35vw]"
-            style={{ top: s.top, width: s.width, ["--angle" as string]: s.angle, ...delay(s.delay) }}
-          />
-        ))}
-      </div>
-
-      {/*
-        Sequência: primeiro só o vídeo (a garagem acende, ~1 s); o texto entra
-        quando a scooter aparece.
-      */}
-      <HeroScrollFade className="container-x relative z-10 flex h-full flex-col items-center pt-20 pb-24 text-center sm:pt-24 sm:pb-16 lg:items-start lg:justify-center lg:pt-16 lg:pb-16 lg:text-left">
-        <Image
-          src="/img/logo.png"
-          alt="Logo Streetmob"
-          width={112}
-          height={112}
-          loading="eager"
-          className="hero-badge size-20 rounded-full shadow-[0_0_60px_-10px_rgb(143_227_58/0.6)] sm:size-24 lg:size-28"
-          style={delay(0.8)}
-        />
-
-        <h1
-          id="hero-titulo"
-          className="display mt-5 max-w-[13ch] text-[clamp(2.6rem,8.6vw,6.25rem)] text-chalk uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.7)] lg:mt-8 lg:max-w-[11ch]"
-        >
-          {HEADLINE.map((word, i) => (
-            <span key={word} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
-              {word}
-            </span>
-          ))}
-        </h1>
-
-        <p
-          className="hero-rise mt-4 text-[clamp(0.8rem,3vw,1.05rem)] font-semibold tracking-[0.24em] text-chalk/85 uppercase [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] lg:mt-6"
-          style={delay(1.5)}
-        >
-          Bicicletas <span className="text-volt">•</span> Scooters <span className="text-volt">•</span> Motinhas
-        </p>
-        <p className="hero-rise mt-5 hidden max-w-[40ch] text-lg text-fog lg:block" style={delay(1.6)}>
-          {store.slogans.quality}
-        </p>
-
-        <div className="hero-rise mt-auto lg:mt-10" style={delay(1.8)}>
-          <ExploreButton target="#explorar" />
+    <section aria-labelledby="hero-titulo" className="relative isolate overflow-hidden bg-[#0b0d0b]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_74%_50%,rgb(143_227_58/0.055),transparent_53%)]" aria-hidden="true" />
+      <div className="container-x relative grid min-h-[690px] items-center gap-5 pt-28 pb-12 sm:min-h-[740px] lg:min-h-[650px] lg:grid-cols-[minmax(0,0.93fr)_minmax(0,1.07fr)] lg:gap-10 lg:pt-28 lg:pb-20">
+        <div className="relative z-10 max-w-[580px] lg:py-12">
+          <p className="flex items-center gap-3 text-xs font-bold tracking-[0.19em] text-volt uppercase">
+            <span className="h-px w-7 bg-volt" aria-hidden="true" />
+            STREETMOB · MOBILIDADE ELÉTRICA
+          </p>
+          <h1 id="hero-titulo" className="mt-6 max-w-[15ch] font-display text-[clamp(3.1rem,7.2vw,5.5rem)] leading-[0.98] font-extrabold tracking-[-0.015em] text-chalk uppercase [text-wrap:balance]">
+            {settings.heroTitle}
+          </h1>
+          <p className="mt-6 max-w-[43ch] text-base leading-relaxed text-[#c5cbc3] sm:text-lg">
+            {settings.heroSubtitle}
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <ExploreButton target="#explorar" />
+            <a href={whatsappLink(undefined, settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full border border-white/20 bg-transparent text-sm sm:w-auto">
+              <WhatsAppIcon size={19} /> Falar com a Streetmob
+            </a>
+          </div>
+          <p className="mt-7 flex items-center gap-2 text-xs text-fog sm:text-sm">
+            <MapPin size={16} aria-hidden="true" className="text-volt" /> {settings.address}
+          </p>
         </div>
-      </HeroScrollFade>
 
-      <HeroScrollFade className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
-        <span className="hero-rise flex-col items-center gap-1 text-xs text-fog sm:flex" style={delay(2.2)}>
-          Role para conhecer
-          <ChevronDown size={18} className="hero-cue text-volt" aria-hidden="true" />
-        </span>
-      </HeroScrollFade>
+        <div className="relative mx-auto flex w-full max-w-[650px] flex-col lg:max-w-none">
+          <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#181c18] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
+            <Image
+              src={photo || "/img/loja.jpg"}
+              alt={model ? `Veículo Streetmob: ${model}` : "Interior da loja Streetmob"}
+              fill
+              priority
+              sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 50vw, 100vw"
+              className="object-contain"
+            />
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4 text-sm">
+            <span className="min-w-0 truncate font-medium text-fog">{model ? `Em destaque · ${model}` : "Conheça a Streetmob"}</span>
+            <Link href="/modelos" className="inline-flex shrink-0 items-center gap-2 font-semibold text-volt transition-colors hover:text-volt-soft">
+              Ver catálogo <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

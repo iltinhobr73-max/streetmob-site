@@ -1,14 +1,14 @@
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { InstagramIcon } from "@/components/icons";
 import { Reveal } from "@/components/ui/Reveal";
-import { store } from "@/config/store";
 
-export function InstagramCta() {
+export function InstagramCta({ settings }: { settings: StoreSettings }) {
   return (
     <section aria-labelledby="insta-titulo" className="bg-ink pb-20 sm:pb-28">
       <div className="container-x">
         <Reveal>
           <a
-            href={store.instagram.url}
+            href={settings.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="group relative flex flex-col items-start gap-6 overflow-hidden rounded-[1.75rem] border border-steel bg-[radial-gradient(120%_140%_at_100%_0%,rgb(143_227_58/0.16),transparent_55%),var(--color-graphite)] p-8 transition-[border-color,box-shadow] duration-500 hover:border-volt/70 hover:shadow-[0_0_60px_-18px_rgb(143_227_58/0.6)] sm:p-12 md:flex-row md:items-center md:justify-between"
@@ -24,7 +24,7 @@ export function InstagramCta() {
             </div>
             <span className="btn btn-volt shrink-0">
               <InstagramIcon size={20} />
-              Seguir {store.instagram.handle}
+              Seguir {settings.instagramHandle}
             </span>
           </a>
         </Reveal>

@@ -1,12 +1,12 @@
 "use client";
 
-import { Pencil, Search, Star, Trash2 } from "lucide-react";
+import { Copy, Pencil, Search, Star, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
-import { deleteProduct, quickUpdate } from "@/lib/admin/actions";
+import { deleteProduct, duplicateProduct, quickUpdate } from "@/lib/admin/actions";
 import type { AdminProduct } from "@/lib/admin/types";
 import { CATEGORY_META, FALLBACK_IMAGE, isCategory } from "@/lib/catalog/filters";
 import { formatPrice } from "@/lib/format";
@@ -133,6 +133,16 @@ export function ProductList({ products }: { products: AdminProduct[] }) {
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  disabled={pending}
+                  title="Duplicar produto"
+                  aria-label={`Duplicar ${p.nome}`}
+                  onClick={() => run(() => duplicateProduct(p.id), `Cópia de ${p.nome} criada. Abra-a para editar.`)}
+                >
+                  <Copy size={17} />
+                </button>
                 <Link href={`/admin/produtos/${p.id}`} className="icon-btn" aria-label={`Editar ${p.nome}`}>
                   <Pencil size={17} />
                 </Link>

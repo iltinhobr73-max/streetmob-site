@@ -1,4 +1,5 @@
 import { store } from "@/config/store";
+import type { ShopHours } from "@/lib/storeSettingsDefaults";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -29,9 +30,9 @@ export interface OpenStatus {
   detail: string;
 }
 
-export function getOpenStatus(date: Date = new Date()): OpenStatus {
+export function getOpenStatus(date: Date = new Date(), hours: readonly ShopHours[] = store.hours): OpenStatus {
   const { day, minutes } = nowInStoreTimezone(date);
-  const rangeFor = (d: number) => store.hours.find((h) => (h.days as readonly number[]).includes(d));
+  const rangeFor = (d: number) => hours.find((h) => (h.days as readonly number[]).includes(d));
 
   const today = rangeFor(day);
   if (today?.open && today.close) {

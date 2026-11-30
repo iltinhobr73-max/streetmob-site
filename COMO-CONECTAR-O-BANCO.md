@@ -1,3 +1,61 @@
+# Streetmob — ativação do painel e do catálogo em produção
+
+> O código já contém a integração Supabase, mas a aplicação **não grava em produção**
+> até a configuração externa ser concluída. A instalação do banco não é feita por
+> alterações no GitHub.
+
+## Ativação obrigatória na ordem correta
+
+1. Crie um projeto Supabase da loja (ou utilize o projeto existente).
+2. No **SQL Editor**, execute `supabase/schema.sql`.
+3. No mesmo SQL Editor, execute `supabase/vendas.sql` para o controle de vendas.
+4. Execute **`supabase/configuracoes.sql`**, que habilita a edição persistente de
+   WhatsApp, logo, endereço, horários e textos da loja.
+5. Em **Authentication > Users**, crie o funcionário ou dono que poderá editar o site.
+   Para autorizar esse usuário como administrador, use as instruções finais de
+   `supabase/schema.sql`. Nunca dê `service_role` ao navegador.
+6. Na Vercel, projeto Streetmob > **Settings > Environment Variables**, configure
+   exatamente:
+   - `CATALOG_SOURCE=supabase`
+   - `NEXT_PUBLIC_SUPABASE_URL=https://SEU-PROJETO.supabase.co`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...` (chave pública **publishable**)
+7. Faça **Redeploy** do projeto Vercel e acesse `/admin/login`.
+8. Vá em **Loja**, personalize e salve os contatos. Em seguida cadastre
+   um veículo com uma foto de teste autorizada e confira `/modelos`
+   em uma janela anônima, em outro navegador e no celular.
+9. Confirme que um usuário sem `app_metadata.role=admin` não consegue
+   acessar o painel nem alterar dados; teste também a ordem e a troca das fotos.
+
+**Observação:** nunca altere o banco ou faça testes de exclusão usando produtos
+reais sem cópia de segurança. A exclusão do produto não apaga os arquivos de foto
+para evitar perda de fotos utilizadas por mais de um cadastro.
+
+## O que é administrável
+
+- Produtos: preços, status, destaque, categoria atual, detalhes técnicos,
+  imagens, reordenação, duplicação e exclusão.
+- Banners: imagem, título, texto, link, ordem e visibilidade.
+- Loja: nome, apresentação, WhatsApp, telefone, endereço, Instagram,
+  link do Maps, avaliações, logo, textos da home e horários.
+- Vendas: controle administrativo de entradas registradas pela equipe.
+
+**Limitações ainda existentes:** as categorias permitidas são as três categorias
+fixas do projeto (bicicleta, scooter e motinha). Os banners e as configurações
+dependem das tabelas SQL correspondentes; alterações não serão persistidas sem
+elas. Não existem depoimentos publicados sem dados reais. Os textos de rodapé,
+alguns metadados e informações institucionais secundárias ainda têm trechos fixos.
+
+## Verificação antes de publicar
+
+- O pull request executa `npm ci`, `npm run lint`,
+  `npx next typegen`, `npx tsc --noEmit` e `npm run build`.
+- O CI usa `CATALOG_SOURCE=mock`: ele **não** valida o banco de produção.
+- Faça também testes manuais com uma conta administradora real no ambiente de
+  homologação, incluindo login/logout, upload, persistência, exclusão,
+  estados de erro, site público e celular.
+
+---
+
 # Como conectar o site ao banco do painel administrativo
 
 Hoje o site roda com **dados de exemplo** (`CATALOG_SOURCE=mock`). Este guia explica

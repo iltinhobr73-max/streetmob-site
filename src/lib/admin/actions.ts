@@ -1,6 +1,8 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { supabaseEnv } from "@/lib/supabase/env";
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { redirect } from "next/navigation";
 
 import { isCategory } from "@/lib/catalog/filters";
@@ -89,6 +91,7 @@ function validateProduct(input: ProductInput): { row: Record<string, unknown> } 
   }
 
   const fotos = (input.fotos ?? []).filter((f) => typeof f === "string" && f.length > 0).slice(0, 12);
+  if (fotos.some((f) => !f.startsWith("/") && !/^https:\/\//.test(f))) return { error: "Foto inválida. Envie a imagem pelo painel." };
   const cores = (input.cores ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 12);
   const int = (v: unknown) => {
     const n = cleanNumber(v);
@@ -138,20 +141,29 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
 
 /** Caminho do arquivo no Storage a partir da URL pública (só fotos do nosso bucket). */
 function storagePath(url: string): string | null {
-  const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
-  const i = url.indexOf(marker);
-  return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
+  const env = supabaseEnv();
+  if (!env) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.origin !== new URL(env.url).origin) return null;
+    const prefix = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+    if (!parsed.pathname.startsWith(prefix)) return null;
+    const path = decodeURIComponent(parsed.pathname.slice(prefix.length));
+    // Só arquivos criados pelo upload do painel; nunca remover fotos antigas ou externas.
+    return /^(produtos|banners)\/\d{4}\/[0-9a-f-]{36}\.(?:webp|png|jpe?g)$/i.test(path) ? path : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { data, error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("fotos").single();
+  const { error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("id").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  const paths = ((data?.fotos as string[] | null) ?? []).map(storagePath).filter((p): p is string => p !== null);
-  if (paths.length) await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+  // Mantém fotos no Storage: outros produtos (incluindo duplicados) podem reutilizá-las.
 
   refreshSite();
   return { ok: true };
@@ -182,7 +194,52 @@ export async function discardUploads(urls: string[]): Promise<void> {
   const { supabase } = await adminOrError();
   if (!supabase) return;
   const paths = urls.map(storagePath).filter((p): p is string => p !== null);
-  if (paths.length) await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+  if (!paths.length) return;
+  // Nunca apagar uma imagem atualmente referenciada por um produto ou banner.
+  const [products, banners, settings] = await Promise.all([
+    supabase.from("produtos").select("fotos"),
+    supabase.from("banners").select("imagem_url"),
+    supabase.from("configuracoes_loja").select("dados").eq("id", 1).maybeSingle(),
+  ]);
+  if (products.error || banners.error || settings.error) return; // na dúvida, preservar // na dúvida, preservar
+  const used = new Set<string>();
+  for (const product of products.data ?? []) {
+    for (const url of product.fotos ?? []) {
+      const path = storagePath(url);
+      if (path) used.add(path);
+    }
+  }
+  for (const banner of banners.data ?? []) {
+    const path = storagePath(banner.imagem_url);
+    if (path) used.add(path);
+  }
+  const logo = (settings.data?.dados as { logoUrl?: string } | null)?.logoUrl;
+  if (logo) {
+    const logoPath = storagePath(logo);
+    if (logoPath) used.add(logoPath);
+  }
+  const safe = paths.filter((p) => !used.has(p));
+  if (safe.length) await supabase.storage.from(STORAGE_BUCKET).remove(safe);
+}
+
+/** Duplica cadastro e referências de fotos sem modificar os arquivos originais. */
+export async function duplicateProduct(id: string): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: "Produto inválido." };
+  const { data: original, error: readError } = await supabase.from("produtos").select("*").eq("id", id).single();
+  if (readError || !original) return { ok: false, error: "Produto não encontrado." };
+
+  const { id: _id, criado_em: _created, atualizado_em: _updated, ...copy } = original;
+  void _id; void _created; void _updated;
+  // Slug com sufixo único: cópia nunca sobrescreve o produto original.
+  const slug = `${String(original.slug).slice(0, 100)}-copia-${crypto.randomUUID().slice(0, 8)}`;
+  const { data, error: dbError } = await supabase.from("produtos")
+    .insert({ ...copy, slug, nome: `${original.nome} (cópia)`, destaque: false })
+    .select("id").single();
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  refreshSite();
+  return { ok: true, id: data.id as string };
 }
 
 // ---------- Banners ----------------------------------------------------------
@@ -196,7 +253,7 @@ export async function saveBanner(id: string | null, input: BannerInput): Promise
   if (!titulo) return { ok: false, error: "Informe o título do banner." };
   if (!imagem) return { ok: false, error: "Envie a imagem do banner." };
   const link = cleanText(input.link);
-  if (link && !link.startsWith("/") && !/^https?:\/\//.test(link)) {
+  if (link && (!link.startsWith("/") || link.startsWith("//")) && !/^https:\/\//.test(link)) {
     return { ok: false, error: 'O link deve começar com "/" (página do site) ou "https://".' };
   }
 
@@ -222,11 +279,10 @@ export async function deleteBanner(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { data, error: dbError } = await supabase.from("banners").delete().eq("id", id).select("imagem_url").single();
+  const { error: dbError } = await supabase.from("banners").delete().eq("id", id).select("id").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  const path = storagePath(String(data?.imagem_url ?? ""));
-  if (path) await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+  // Não apaga imagem compartilhada com outros banners/produtos.
 
   refreshSite();
   return { ok: true };
@@ -268,5 +324,55 @@ export async function deleteSale(id: string): Promise<ActionResult> {
   if (!supabase) return { ok: false, error };
   const { error: dbError } = await supabase.from("vendas").delete().eq("id", id);
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  return { ok: true };
+}
+
+/** Dados públicos da loja, persistidos em uma única linha com RLS de administrador. */
+export async function saveStoreSettings(input: StoreSettings): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+  const values = { ...input };
+  const required = ["name", "description", "whatsapp", "address", "heroTitle"] as const;
+  for (const field of required) {
+    if (typeof values[field] !== "string" || !values[field].trim()) {
+      return { ok: false, error: "Preencha os dados obrigatórios da loja." };
+    }
+  }
+  values.whatsapp = values.whatsapp.replace(/\D/g, "");
+  if (!/^\d{10,15}$/.test(values.whatsapp)) return { ok: false, error: "WhatsApp inválido. Use DDI + DDD + número." };
+  for (const key of ["instagramUrl", "mapsUrl", "reviewUrl"] as const) {
+    const value = values[key].trim();
+    if (!value) continue;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:") throw new Error();
+    } catch {
+      return { ok: false, error: `O campo ${key} precisa de um link HTTPS válido.` };
+    }
+  }
+  if (values.logoUrl !== "/img/logo.png" && !storagePath(values.logoUrl)) {
+    return { ok: false, error: "Para alterar a logo, envie a imagem pelo painel." };
+  }
+  if (!Array.isArray(values.hours) || values.hours.length < 1 || values.hours.length > 7) {
+    return { ok: false, error: "Horários inválidos." };
+  }
+  const seen = new Set<number>();
+  for (const h of values.hours) {
+    if (!h || typeof h.label !== "string" || !Array.isArray(h.days) || !h.days.length) return { ok: false, error: "Dia ou horário inválido." };
+    for (const day of h.days) {
+      if (!Number.isInteger(day) || day < 0 || day > 6 || seen.has(day)) return { ok: false, error: "Dias da semana duplicados ou inválidos." };
+      seen.add(day);
+    }
+    const validTime = (t: string | null) => t === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    if (!validTime(h.open) || !validTime(h.close) || Boolean(h.open) !== Boolean(h.close)) {
+      return { ok: false, error: "Informe abertura e fechamento juntos, ou deixe ambos vazios." };
+    }
+    if (h.open && h.close && h.open >= h.close) return { ok: false, error: "Abertura precisa ser anterior ao fechamento." };
+  }
+  if (seen.size !== 7) return { ok: false, error: "Configure todos os sete dias da semana." };
+  const { error: dbError } = await supabase.from("configuracoes_loja")
+    .upsert({ id: 1, dados: values, atualizado_em: new Date().toISOString() }, { onConflict: "id" });
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  refreshSite();
   return { ok: true };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, ExternalLink, Image as ImageIcon, LogOut, Package } from "lucide-react";
+import { ChartColumn, ExternalLink, Image as ImageIcon, LogOut, Package, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin", label: "Produtos", icon: Package },
   { href: "/admin/vendas", label: "Vendas", icon: ChartColumn },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
+  { href: "/admin/configuracoes", label: "Loja", icon: Settings },
 ];
 
 export function AdminNav() {
@@ -20,7 +21,7 @@ export function AdminNav() {
     href === "/admin" ? pathname === "/admin" || pathname.startsWith("/admin/produtos") : pathname.startsWith(href);
 
   return (
-    <nav aria-label="Painel" className="flex items-center gap-1">
+    <nav aria-label="Painel" className="flex w-full items-center justify-between gap-1 overflow-x-auto sm:w-auto sm:justify-start">
       {LINKS.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}

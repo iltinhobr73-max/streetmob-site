@@ -20,7 +20,7 @@ export function WhyUs() {
               <RevealItem as="li" key={d.title} className="relative">
                 <LedLine className="static mb-7 w-full opacity-60" delay={0.15 * i} />
                 <Icon size={30} strokeWidth={1.6} className="text-volt" aria-hidden="true" />
-                <h3 className="display mt-5 text-[2rem] text-chalk">{d.title}</h3>
+                <h3 className="display mt-5 text-[clamp(1.75rem,3vw,2rem)] text-chalk">{d.title}</h3>
                 <p className="mt-3 max-w-[38ch] text-fog">{d.text}</p>
               </RevealItem>
             );

@@ -51,11 +51,13 @@ export interface CategoryInfo {
   total: number;
 }
 
-export type SortOrder = "destaques" | "menor-preco" | "maior-preco" | "recentes";
+export type SortOrder = "destaques" | "menor-preco" | "maior-preco" | "recentes" | "nome";
 
 export interface ProductFilters {
   categoria?: Category;
   busca?: string;
+  precoMin?: number;
+  precoMax?: number;
   ordem?: SortOrder;
   somenteDisponiveis?: boolean;
 }

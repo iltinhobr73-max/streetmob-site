@@ -1,3 +1,4 @@
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { MapPin } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
@@ -14,25 +15,25 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function Footer() {
+export function Footer({ settings }: { settings: StoreSettings }) {
   return (
     <footer className="relative overflow-hidden border-t border-steel/70 bg-carbon">
       <span className="led top-0 left-[8%] w-[38%]" aria-hidden="true" />
       <div className="container-x grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr] lg:py-20">
         <div>
           <Link href="/" className="inline-flex items-center gap-4" aria-label="Streetmob, página inicial">
-            <Image src="/img/logo.png" alt="Logo Streetmob" width={88} height={88} className="size-[88px] rounded-full" />
+            <Image src={settings.logoUrl} alt={`Logo ${settings.name}`} width={88} height={88} className="size-[88px] rounded-full" />
           </Link>
           <p className="display mt-6 max-w-xs text-3xl text-chalk uppercase">{store.slogans.closing}</p>
           <p className="mt-4 flex items-center gap-2 text-fog">
             <MapPin size={18} className="text-volt" aria-hidden="true" />
-            <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-chalk">
-              {store.cityLabel}
+            <a href={settings.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-chalk">
+              {settings.address}
             </a>
           </p>
           <div className="mt-6 flex gap-3">
             <a
-              href={whatsappLink()}
+              href={whatsappLink(undefined, settings.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp da Streetmob"
@@ -41,7 +42,7 @@ export function Footer() {
               <WhatsAppIcon size={20} />
             </a>
             <a
-              href={store.instagram.url}
+              href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram da Streetmob"
@@ -76,8 +77,8 @@ export function Footer() {
 
         <div>
           <h2 className="font-semibold text-chalk">Horário de funcionamento</h2>
-          <HoursList className="mt-3" />
-          <a href={store.reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-fog underline decoration-steel underline-offset-4 hover:text-chalk hover:decoration-volt">
+          <HoursList hours={settings.hours} className="mt-3" />
+          <a href={settings.reviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-fog underline decoration-steel underline-offset-4 hover:text-chalk hover:decoration-volt">
             Avalie a Streetmob no Google
           </a>
         </div>
@@ -86,7 +87,7 @@ export function Footer() {
       <div className="border-t border-steel/70">
         <div className="container-x flex flex-col gap-2 py-6 text-sm text-fog sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CurrentYear /> Streetmob. Todos os direitos reservados.
+            © <CurrentYear /> {settings.name}. Todos os direitos reservados.
           </p>
           <p className="display text-base tracking-wide text-fog uppercase">{store.slogans.signature}</p>
         </div>

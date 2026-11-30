@@ -67,7 +67,7 @@ export function ImageUploader({
         {value.map((url, i) => (
           <li key={url} className="relative overflow-hidden rounded-xl border border-steel bg-carbon">
             <div className="relative aspect-[4/3]">
-              <Image src={url} alt={`Foto ${i + 1}`} fill sizes="200px" className="object-cover" />
+              <Image src={url} alt={`Foto ${i + 1}`} fill sizes="200px" className="object-contain" />
             </div>
             {multiple && i === 0 && (
               <span className="absolute top-2 left-2 rounded-full bg-volt px-2 py-0.5 text-xs font-bold text-ink">Capa</span>

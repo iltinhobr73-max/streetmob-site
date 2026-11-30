@@ -1,5 +1,6 @@
 "use client";
 
+import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { useEffect, useState } from "react";
 
 import { getOpenStatus, type OpenStatus as Status } from "@/lib/hours";
@@ -9,14 +10,15 @@ import { getOpenStatus, type OpenStatus as Status } from "@/lib/hours";
  * para nunca ficar desatualizado pelo cache da página.
  */
 export function OpenStatus({ className = "" }: { className?: string }) {
+  const { hours } = useStoreSettings();
   const [status, setStatus] = useState<Status | null>(null);
 
   useEffect(() => {
-    const update = () => setStatus(getOpenStatus());
+    const update = () => setStatus(getOpenStatus(new Date(), hours));
     update();
     const id = window.setInterval(update, 60_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [hours]);
 
   if (!status) {
     return <span className={`inline-block h-8 w-40 animate-pulse rounded-full bg-graphite ${className}`} aria-hidden="true" />;

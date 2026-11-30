@@ -39,6 +39,7 @@ export const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
   { value: "menor-preco", label: "Menor preço" },
   { value: "maior-preco", label: "Maior preço" },
   { value: "recentes", label: "Mais recentes" },
+  { value: "nome", label: "Nome: A a Z" },
 ];
 
 export const FALLBACK_IMAGE = "/mock/sem-foto.webp";
@@ -74,12 +75,15 @@ function normalize(text: string): string {
 const statusWeight = (p: Product) => (p.status === "vendido" ? 1 : 0);
 
 export function applyFilters(products: Product[], filtros: ProductFilters = {}): Product[] {
-  const { categoria, busca, ordem = "destaques", somenteDisponiveis } = filtros;
+  const { categoria, busca, precoMin, precoMax, ordem = "destaques", somenteDisponiveis } = filtros;
   const termo = busca ? normalize(busca) : "";
 
   const list = products.filter((p) => {
     if (categoria && p.categoria !== categoria) return false;
     if (somenteDisponiveis && p.status === "vendido") return false;
+    const price = effectivePrice(p);
+    if (precoMin !== undefined && (price === undefined || price < precoMin)) return false;
+    if (precoMax !== undefined && (price === undefined || price > precoMax)) return false;
     if (termo) {
       const alvo = normalize(`${p.nome} ${p.marca ?? ""} ${CATEGORY_META[p.categoria].nome}`);
       if (!alvo.includes(termo)) return false;
@@ -96,6 +100,7 @@ export function applyFilters(products: Product[], filtros: ProductFilters = {}):
     "menor-preco": (a, b) => price(a, Infinity) - price(b, Infinity),
     "maior-preco": (a, b) => price(b, -Infinity) - price(a, -Infinity),
     recentes: byDate,
+    nome: (a, b) => a.nome.localeCompare(b.nome, "pt-BR"),
   };
 
   // Vendidos sempre no fim da lista.
@@ -106,6 +111,12 @@ export function applyFilters(products: Product[], filtros: ProductFilters = {}):
  * Filtros do catálogo <-> query string da URL (?categoria=scooter&ordem=menor-preco&busca=...&disponiveis=1).
  * Valores inválidos são ignorados; valores padrão não aparecem na URL.
  */
+function parsePriceParam(value: string | null): number | undefined {
+  if (!value || !/^\d+(?:\.\d{1,2})?$/.test(value)) return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 100000000 ? n : undefined;
+}
+
 export function filtersFromParams(params: URLSearchParams) {
   const categoria = params.get("categoria");
   const ordem = params.get("ordem");
@@ -114,6 +125,8 @@ export function filtersFromParams(params: URLSearchParams) {
     ordem: isSortOrder(ordem) ? ordem : ("destaques" as SortOrder),
     busca: params.get("busca") ?? "",
     somenteDisponiveis: params.get("disponiveis") === "1",
+    precoMin: parsePriceParam(params.get("min")),
+    precoMax: parsePriceParam(params.get("max")),
   };
 }
 
@@ -123,5 +136,7 @@ export function filtersToParams(f: ProductFilters): string {
   if (f.ordem && f.ordem !== "destaques") params.set("ordem", f.ordem);
   if (f.busca?.trim()) params.set("busca", f.busca.trim());
   if (f.somenteDisponiveis) params.set("disponiveis", "1");
+  if (f.precoMin !== undefined && Number.isFinite(f.precoMin)) params.set("min", String(f.precoMin));
+  if (f.precoMax !== undefined && Number.isFinite(f.precoMax)) params.set("max", String(f.precoMax));
   return params.toString();
 }
