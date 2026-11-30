@@ -1,13 +1,16 @@
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 
+import { WhatsAppIcon } from "@/components/icons";
+import { whatsappLink } from "@/lib/format";
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { store } from "@/config/store";
 
 import { ExploreButton } from "./ExploreButton";
 import { HeroScrollFade } from "./HeroScrollFade";
 import { HeroVideo } from "./HeroVideo";
 
-const HEADLINE = store.slogans.hero.split(" ");
+
 
 // Desktop: linhas de LED que estendem para a tela toda as luzes que acendem no
 // vídeo. (No celular o vídeo ocupa a tela e já tem as próprias linhas.)
@@ -19,7 +22,8 @@ const STREAKS = [
 
 const delay = (s: number) => ({ animationDelay: `${s}s` });
 
-export function Hero() {
+export function Hero({ settings }: { settings: StoreSettings }) {
+  const headline = settings.heroTitle.split(" ");
   return (
     <section aria-labelledby="hero-titulo" className="relative isolate h-svh min-h-[640px] overflow-hidden bg-ink">
       <HeroVideo />
@@ -51,8 +55,8 @@ export function Hero() {
       */}
       <HeroScrollFade className="container-x relative z-10 flex h-full flex-col items-center pt-20 pb-24 text-center sm:pt-24 sm:pb-16 lg:items-start lg:justify-center lg:pt-16 lg:pb-16 lg:text-left">
         <Image
-          src="/img/logo.png"
-          alt="Logo Streetmob"
+          src={settings.logoUrl}
+          alt={`Logo ${settings.name}`}
           width={112}
           height={112}
           loading="eager"
@@ -64,7 +68,7 @@ export function Hero() {
           id="hero-titulo"
           className="display mt-5 max-w-[13ch] text-[clamp(2.6rem,8.6vw,6.25rem)] text-chalk uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.7)] lg:mt-8 lg:max-w-[11ch]"
         >
-          {HEADLINE.map((word, i) => (
+          {headline.map((word, i) => (
             <span key={word} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
               {word}
             </span>
@@ -78,11 +82,14 @@ export function Hero() {
           Bicicletas <span className="text-volt">•</span> Scooters <span className="text-volt">•</span> Motinhas
         </p>
         <p className="hero-rise mt-5 hidden max-w-[40ch] text-lg text-fog lg:block" style={delay(1.6)}>
-          {store.slogans.quality}
+          {settings.heroSubtitle}
         </p>
 
-        <div className="hero-rise mt-auto lg:mt-10" style={delay(1.8)}>
+        <div className="hero-rise mt-auto flex flex-wrap items-center justify-center gap-3 lg:mt-10 lg:justify-start" style={delay(1.8)}>
           <ExploreButton target="#explorar" />
+          <a href={whatsappLink(undefined, settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-14 bg-ink/50 text-base backdrop-blur">
+            <WhatsAppIcon size={19} /> Falar com a loja
+          </a>
         </div>
       </HeroScrollFade>
 
