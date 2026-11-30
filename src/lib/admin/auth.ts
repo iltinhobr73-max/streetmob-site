@@ -21,5 +21,6 @@ export async function requireAdmin() {
   if (!claims) redirect("/admin/login");
 
   const isAdmin = (claims.app_metadata as { role?: string } | undefined)?.role === "admin";
-  return { supabase, email: (claims.email as string | undefined) ?? "", isAdmin };
+  if (!isAdmin) redirect("/admin/login");
+  return { supabase, email: (claims.email as string | undefined) ?? "", isAdmin: true as const };
 }
