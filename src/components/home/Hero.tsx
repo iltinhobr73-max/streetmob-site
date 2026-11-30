@@ -1,103 +1,85 @@
-import { ChevronDown } from "lucide-react";
-import Image from "next/image";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/icons";
 import { whatsappLink } from "@/lib/format";
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 
 import { ExploreButton } from "./ExploreButton";
-import { HeroScrollFade } from "./HeroScrollFade";
 import { HeroVideo } from "./HeroVideo";
 
-
-
-// Desktop: linhas de LED que estendem para a tela toda as luzes que acendem no
-// vídeo. (No celular o vídeo ocupa a tela e já tem as próprias linhas.)
-const STREAKS = [
-  { top: "24%", width: "70vw", angle: "-24deg", delay: 0.05 },
-  { top: "60%", width: "55vw", angle: "-31deg", delay: 0.3 },
-  { top: "42%", width: "85vw", angle: "18deg", delay: 0.55 },
-];
-
-const delay = (s: number) => ({ animationDelay: `${s}s` });
-
+/**
+ * Abertura editorial: mais contraste e foco no produto real da loja.
+ * Mantém o vídeo e o poster originais, sem recriar ou substituir imagens.
+ */
 export function Hero({ settings }: { settings: StoreSettings }) {
-  const headline = settings.heroTitle.split(" ");
   return (
-    <section aria-labelledby="hero-titulo" className="relative isolate h-svh min-h-[640px] overflow-hidden bg-ink">
+    <section
+      aria-labelledby="hero-titulo"
+      className="relative isolate min-h-[740px] overflow-hidden bg-ink sm:min-h-[780px] lg:min-h-[700px] lg:h-[min(880px,100svh)]"
+    >
       <HeroVideo />
 
-      {/* Celular: escurece o topo (texto) e a base, deixando a scooter no centro. */}
+      {/* As máscaras preservam a cena original, dando contraste às informações. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink)_0%,var(--color-ink)_12%,rgb(7_8_7/0.6)_36%,rgb(7_8_7/0)_56%,rgb(7_8_7/0.2)_74%,var(--color-ink)_100%)] lg:hidden"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#070807_0%,rgb(7_8_7/0.98)_11%,rgb(7_8_7/0.68)_31%,rgb(7_8_7/0.06)_56%,rgb(7_8_7/0.75)_79%,#070807_100%)] lg:hidden"
       />
-      {/* Desktop: escurece a esquerda (texto) e a base. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(7_8_7/0.85)_30%,rgb(7_8_7/0)_58%),linear-gradient(180deg,rgb(7_8_7/0.5)_0%,transparent_20%,transparent_75%,var(--color-ink)_100%)] lg:block"
+        className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#070807_0%,rgb(7_8_7/0.99)_22%,rgb(7_8_7/0.93)_39%,rgb(7_8_7/0.35)_64%,transparent_100%),linear-gradient(180deg,rgb(7_8_7/0.3)_0%,transparent_34%,transparent_78%,#070807_100%)] lg:block"
       />
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
-        {STREAKS.map((s) => (
-          <span
-            key={s.top}
-            className="led hero-streak left-1/2 -ml-[35vw]"
-            style={{ top: s.top, width: s.width, ["--angle" as string]: s.angle, ...delay(s.delay) }}
-          />
-        ))}
-      </div>
+      <div className="container-x relative z-10 flex min-h-[740px] flex-col pt-28 pb-9 sm:min-h-[780px] sm:pt-32 lg:h-full lg:min-h-[700px] lg:justify-center lg:pt-20 lg:pb-20">
+        <div className="max-w-xl lg:max-w-[610px]">
+          <div className="inline-flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.19em] text-volt uppercase sm:text-xs">
+            <span className="block h-px w-7 bg-volt" aria-hidden="true" />
+            Mobilidade elétrica em Pedro Leopoldo
+          </div>
 
-      {/*
-        Sequência: primeiro só o vídeo (a garagem acende, ~1 s); o texto entra
-        quando a scooter aparece.
-      */}
-      <HeroScrollFade className="container-x relative z-10 flex h-full flex-col items-center pt-20 pb-24 text-center sm:pt-24 sm:pb-16 lg:items-start lg:justify-center lg:pt-16 lg:pb-16 lg:text-left">
-        <Image
-          src={settings.logoUrl}
-          alt={`Logo ${settings.name}`}
-          width={112}
-          height={112}
-          loading="eager"
-          className="hero-badge size-20 rounded-full shadow-[0_0_60px_-10px_rgb(143_227_58/0.6)] sm:size-24 lg:size-28"
-          style={delay(0.8)}
-        />
+          <h1
+            id="hero-titulo"
+            className="mt-6 max-w-[13ch] font-display text-[clamp(3.1rem,9vw,6rem)] leading-[0.93] font-extrabold tracking-[-0.018em] text-chalk uppercase [text-wrap:balance] sm:mt-7 lg:max-w-[12ch]"
+          >
+            {settings.heroTitle}
+          </h1>
 
-        <h1
-          id="hero-titulo"
-          className="display mt-5 max-w-[13ch] text-[clamp(2.6rem,8.6vw,6.25rem)] text-chalk uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.7)] lg:mt-8 lg:max-w-[11ch]"
-        >
-          {headline.map((word, i) => (
-            <span key={`${word}-${i}`} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
-              {word}
-            </span>
-          ))}
-        </h1>
+          <p className="mt-6 max-w-[39ch] text-base leading-relaxed text-chalk/85 sm:text-lg lg:mt-7">
+            {settings.heroSubtitle}
+          </p>
 
-        <p
-          className="hero-rise mt-4 text-[clamp(0.8rem,3vw,1.05rem)] font-semibold tracking-[0.24em] text-chalk/85 uppercase [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] lg:mt-6"
-          style={delay(1.5)}
-        >
-          Bicicletas <span className="text-volt">•</span> Scooters <span className="text-volt">•</span> Motinhas
-        </p>
-        <p className="hero-rise mt-5 hidden max-w-[40ch] text-lg text-fog lg:block" style={delay(1.6)}>
-          {settings.heroSubtitle}
-        </p>
+          <p className="mt-4 text-sm font-medium tracking-wide text-fog">
+            Bicicletas elétricas <span className="mx-1 text-volt">·</span> Scooters <span className="mx-1 text-volt">·</span> Motinhas
+          </p>
+        </div>
 
-        <div className="hero-rise mt-auto flex flex-wrap items-center justify-center gap-3 lg:mt-10 lg:justify-start" style={delay(1.8)}>
+        <div className="mt-auto flex w-full max-w-xl flex-col gap-3 pt-10 sm:flex-row sm:items-center lg:mt-10 lg:pt-0">
           <ExploreButton target="#explorar" />
-          <a href={whatsappLink(undefined, settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-14 bg-ink/50 text-base backdrop-blur">
-            <WhatsAppIcon size={19} /> Falar com a loja
+          <a
+            href={whatsappLink(undefined, settings.whatsapp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost min-h-13 w-full border border-white/20 bg-ink/60 px-6 text-sm backdrop-blur-md sm:w-auto"
+          >
+            <WhatsAppIcon size={19} />
+            Conversar com a loja
           </a>
         </div>
-      </HeroScrollFade>
 
-      <HeroScrollFade className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
-        <span className="hero-rise flex-col items-center gap-1 text-xs text-fog sm:flex" style={delay(2.2)}>
-          Role para conhecer
-          <ChevronDown size={18} className="hero-cue text-volt" aria-hidden="true" />
-        </span>
-      </HeroScrollFade>
+        <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-fog sm:text-sm lg:absolute lg:inset-x-8 lg:bottom-8">
+          <span className="inline-flex items-center gap-2">
+            <MapPin size={15} className="text-volt" aria-hidden="true" />
+            {settings.address}
+          </span>
+          <a href="#explorar" className="inline-flex shrink-0 items-center gap-2 text-chalk/80 transition-colors hover:text-volt">
+            Conheça os modelos
+            <ArrowDown size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <a href="/modelos" aria-label="Ver o catálogo completo" className="absolute right-5 top-28 z-10 hidden items-center gap-2 text-sm text-chalk/70 transition-colors hover:text-volt xl:inline-flex">
+        Catálogo completo <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
     </section>
   );
 }
