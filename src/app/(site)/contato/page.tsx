@@ -5,6 +5,7 @@ import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { HoursList } from "@/components/store/HoursList";
 import { OpenStatus } from "@/components/store/OpenStatus";
 import { store } from "@/config/store";
+import { getStoreSettings } from "@/lib/storeSettings";
 import { whatsappLink } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -13,31 +14,35 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contato" },
 };
 
-const channels = [
+function channelsFor(settings: Awaited<ReturnType<typeof getStoreSettings>>) {
+  return [
   {
-    href: whatsappLink(),
+    href: whatsappLink(undefined, settings.whatsapp),
     icon: WhatsAppIcon,
     title: "WhatsApp",
-    detail: store.whatsapp.display,
+    detail: settings.phoneDisplay,
     action: "Iniciar conversa",
   },
   {
-    href: store.instagram.url,
+    href: settings.instagramUrl,
     icon: InstagramIcon,
     title: "Instagram",
-    detail: store.instagram.handle,
+    detail: settings.instagramHandle,
     action: "Ver novidades",
   },
   {
-    href: store.mapsUrl,
+    href: settings.mapsUrl,
     icon: MapPin,
     title: "Endereço",
-    detail: store.cityLabel,
+    detail: settings.address,
     action: "Abrir no Google Maps",
   },
 ] as const;
+}
 
-export default function ContatoPage() {
+export default async function ContatoPage() {
+  const settings = await getStoreSettings();
+  const channels = channelsFor(settings);
   return (
     <div className="relative overflow-hidden pt-28 pb-24 sm:pt-32">
       <span aria-hidden="true" className="led top-28 -left-20 w-[50%] -rotate-[12deg] opacity-50" />
@@ -70,8 +75,8 @@ export default function ContatoPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <div className="overflow-hidden rounded-[1.5rem] border border-steel bg-carbon">
             <iframe
-              title={`Mapa da Streetmob em ${store.cityLabel}`}
-              src={store.mapsEmbedUrl}
+              title={`Mapa da Streetmob em ${settings.address}`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`}
               className="aspect-[4/3] w-full grayscale-[0.4] invert-[0.9] hue-rotate-180 sm:aspect-[16/10]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -82,8 +87,8 @@ export default function ContatoPage() {
             <div className="mt-5">
               <OpenStatus />
             </div>
-            <HoursList className="mt-4" />
-            <a href={store.reviewUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-8 w-full">
+            <HoursList hours={settings.hours} className="mt-4" />
+            <a href={settings.reviewUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-8 w-full">
               <Star size={18} aria-hidden="true" />
               Avalie no Google
             </a>
