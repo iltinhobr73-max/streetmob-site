@@ -302,3 +302,30 @@ html.lenis body {
     }
   }
 }
+
+
+/* Hero premium: animação leve de entrada, sem vídeo, parallax ou JS. */
+@keyframes hero-content-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hero-photo-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hero-enter {
+  animation: hero-content-in 650ms var(--ease-out-expo) both;
+}
+.hero-enter-first { animation-delay: 50ms; }
+.hero-enter-second { animation-delay: 140ms; }
+.hero-enter-third { animation-delay: 230ms; }
+.hero-enter-fourth { animation-delay: 320ms; }
+.hero-photo-enter {
+  animation: hero-photo-in 850ms var(--ease-out-expo) 170ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  .hero-photo-enter {
+    animation: none;
+  }
+}
