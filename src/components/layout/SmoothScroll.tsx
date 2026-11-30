@@ -55,7 +55,8 @@ export function useOverlay(open: boolean, onClose: () => void, onKey?: (e: Keybo
 }
 
 /**
- * Scroll suave (Lenis). Desligado quando o visitante prefere menos movimento.
+ * Scroll suave (Lenis) no computador. Desligado no toque e quando o visitante
+ * prefere menos movimento.
  * A posição ao trocar de página (topo ao abrir, posição anterior ao voltar)
  * fica a cargo do próprio Next.js.
  */
@@ -63,7 +64,8 @@ export function SmoothScroll() {
   const reduce = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (reduce) return;
+    // Celular/tablet (toque) já tem rolagem suave nativa: sem Lenis, menos JavaScript rodando.
+    if (reduce || window.matchMedia("(pointer: coarse)").matches) return;
     instance = new Lenis({ autoRaf: true, lerp: 0.12 });
     if (locks > 0) instance.stop();
     return () => {

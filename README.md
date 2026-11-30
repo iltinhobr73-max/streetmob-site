@@ -63,8 +63,9 @@ Veja todas, explicadas, em [`.env.example`](./.env.example).
 
 ### Trocando o vídeo de abertura
 
-O vídeo toca **uma vez, sem som, e para no último quadro**. Por isso, o último quadro
-deve ser uma imagem bonita e sem texto (o texto do site é colocado por cima). Ele é
+O vídeo toca **uma vez, sem som**; depois a scooter segue "andando" no último quadro
+(luzes passando e vibração leve, feitas em CSS). Por isso, o último quadro deve mostrar
+a scooter de frente, sem texto (o texto do site é colocado por cima). Ele é
 vertical (9:16): no celular ocupa a tela toda e no computador aparece em uma coluna à direita.
 
 Com o [ffmpeg](https://ffmpeg.org/) instalado (troque `NOVO.mp4` pelo arquivo novo e

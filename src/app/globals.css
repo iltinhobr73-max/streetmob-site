@@ -343,3 +343,88 @@ html.lenis body {
     }
   }
 }
+
+/* ---------- Scooter "andando" depois que o vídeo para (HeroVideo) ---------- */
+@keyframes ride {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.35%);
+  }
+}
+@keyframes speed-line {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(60%) scaleY(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(330%) scaleY(1.3);
+  }
+}
+/* Faixas de luz no chão vindo do fundo para a câmera (o "asfalto" passando) */
+@keyframes road {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scaleX(0.35);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 1400%) scaleX(1.6);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  /* Vibração leve, como motor ligado em movimento */
+  .hero-ride {
+    animation: ride 0.42s ease-in-out infinite;
+  }
+
+  .hero-speed {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    animation: fade-in 0.8s ease both;
+  }
+  /* Luzes das paredes passando pelos lados da scooter */
+  .hero-speed .line {
+    position: absolute;
+    left: 48%;
+    top: 40%;
+    width: 3px;
+    height: 18%;
+    margin-left: -1.5px;
+    border-radius: 3px;
+    transform-origin: 50% 0;
+    background: linear-gradient(180deg, transparent, rgb(225 245 210 / 0.85) 60%, #fff);
+    box-shadow: 0 0 14px rgb(143 227 58 / 0.7);
+    opacity: 0;
+    animation: speed-line 1.1s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+  }
+  /* Faixas do chão, sob a scooter */
+  .hero-speed .road {
+    position: absolute;
+    left: 48%;
+    top: 74%;
+    width: 46%;
+    height: 1.5%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgb(225 245 210 / 0.55) 30%, rgb(255 255 255 / 0.8) 50%, rgb(225 245 210 / 0.55) 70%, transparent);
+    filter: blur(1.5px);
+    opacity: 0;
+    animation: road 0.9s cubic-bezier(0.5, 0, 1, 0.5) infinite;
+  }
+}
