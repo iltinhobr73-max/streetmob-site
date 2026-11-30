@@ -30,7 +30,7 @@ function friendly(message: string, code?: string): string {
   if (code === "23505") return "Já existe um produto com esse endereço (slug). Troque o nome ou o slug.";
   if (code === "42501" || /row-level security/i.test(message)) return "Sem permissão para salvar. Saia e entre de novo no painel.";
   if (code === "23514") return "Algum valor está fora do permitido (ex.: preço negativo).";
-  if (code === "42P01" || code === "PGRST205") return "Falta criar a tabela no banco: rode o arquivo supabase/vendas.sql no SQL Editor do Supabase.";
+  if (code === "42P01" || code === "PGRST205") return "Falta criar uma tabela no banco: rode os arquivos supabase/vendas.sql e supabase/configuracoes.sql no SQL Editor do Supabase.";
   return `Não foi possível salvar: ${message}`;
 }
 
@@ -160,10 +160,11 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("id").single();
+  const { data: removed, error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("fotos").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  // Mantém fotos no Storage: outros produtos (incluindo duplicados) podem reutilizá-las.
+  // Apaga do Storage só as fotos que nenhum outro produto (ex.: duplicado), banner ou logo usa.
+  await removeIfUnused(supabase, (removed?.fotos as string[] | null) ?? []);
 
   refreshSite();
   return { ok: true };
@@ -193,6 +194,13 @@ export async function quickUpdate(
 export async function discardUploads(urls: string[]): Promise<void> {
   const { supabase } = await adminOrError();
   if (!supabase) return;
+  await removeIfUnused(supabase, urls);
+}
+
+type AdminClient = NonNullable<Awaited<ReturnType<typeof adminOrError>>["supabase"]>;
+
+/** Remove do Storage as imagens da lista que não estão em uso em nenhum produto, banner ou logo. */
+async function removeIfUnused(supabase: AdminClient, urls: string[]): Promise<void> {
   const paths = urls.map(storagePath).filter((p): p is string => p !== null);
   if (!paths.length) return;
   // Nunca apagar uma imagem atualmente referenciada por um produto ou banner.
@@ -201,7 +209,9 @@ export async function discardUploads(urls: string[]): Promise<void> {
     supabase.from("banners").select("imagem_url"),
     supabase.from("configuracoes_loja").select("dados").eq("id", 1).maybeSingle(),
   ]);
-  if (products.error || banners.error || settings.error) return; // na dúvida, preservar // na dúvida, preservar
+  // Tabela de configurações ainda não criada = não há logo enviada; qualquer outro erro: na dúvida, preservar.
+  const settingsMissing = settings.error?.code === "42P01" || settings.error?.code === "PGRST205";
+  if (products.error || banners.error || (settings.error && !settingsMissing)) return;
   const used = new Set<string>();
   for (const product of products.data ?? []) {
     for (const url of product.fotos ?? []) {
@@ -279,10 +289,11 @@ export async function deleteBanner(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { error: dbError } = await supabase.from("banners").delete().eq("id", id).select("id").single();
+  const { data: removed, error: dbError } = await supabase.from("banners").delete().eq("id", id).select("imagem_url").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  // Não apaga imagem compartilhada com outros banners/produtos.
+  // Não apaga imagem compartilhada com outros banners/produtos/logo.
+  if (removed?.imagem_url) await removeIfUnused(supabase, [removed.imagem_url as string]);
 
   refreshSite();
   return { ok: true };

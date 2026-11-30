@@ -76,34 +76,22 @@ Veja todas, explicadas, em [`.env.example`](./.env.example).
 | Foto da loja                                        | `public/img/loja.jpg` (paisagem, ideal ≥ 1600 px de largura) |
 | Imagem de compartilhamento (WhatsApp/Facebook)      | `public/img/og.jpg` (1200 × 630)                         |
 | Ícone da aba do navegador                           | `src/app/icon.png` e `src/app/apple-icon.png`            |
-| Vídeo de abertura                                   | `public/video/intro.mp4` + `public/video/intro.webm`     |
-| Imagem do fim do vídeo (e para quem desativa animações) | `public/video/poster.jpg`                            |
+| Scooter da abertura (foto recortada, fundo transparente) | `public/img/gts.webp`                               |
 | Cores e fontes                                      | `src/app/globals.css` (bloco `@theme`) e `src/app/layout.tsx` |
 | Produtos e banners de exemplo                       | `src/lib/catalog/mockSource.ts` (só enquanto não houver banco) |
 
-### Trocando o vídeo de abertura
+### Trocando a scooter da abertura
 
-O vídeo toca **uma vez, sem som**, e no fim desacelera em câmera lenta até parar no último
-quadro (a desaceleração está no próprio arquivo). Por isso, o último quadro deve mostrar a
-scooter de frente, sem texto (o texto do site é colocado por cima). Ele é
-vertical (9:16): no celular ocupa a tela toda e no computador aparece em uma coluna à direita.
+A abertura usa uma **foto real** da scooter, recortada (fundo transparente), e a animação é
+feita em código: o holofote acende, a scooter entra, o farol acende e um reflexo de luz passa
+pela carenagem. Para trocar a moto:
 
-Com o [ffmpeg](https://ffmpeg.org/) instalado (troque `NOVO.mp4` pelo arquivo novo e
-`3.3` pela duração desejada, em segundos):
-
-```bash
-ffmpeg -i NOVO.mp4 -t 3.3 -an -c:v libx264 -pix_fmt yuv420p -crf 24 -preset slow -movflags +faststart public/video/intro.mp4
-```
-
-```bash
-ffmpeg -i NOVO.mp4 -t 3.3 -an -c:v libvpx-vp9 -b:v 0 -crf 36 public/video/intro.webm
-```
-
-```bash
-ffmpeg -sseof -0.1 -i public/video/intro.mp4 -frames:v 1 -q:v 3 public/video/poster.jpg
-```
-
-Mantenha cada arquivo de vídeo abaixo de ~3 MB.
+1. Tire a foto de frente/3/4, com a moto inteira, de preferência com fundo liso.
+2. Remova o fundo (ex.: remove.bg ou `rembg`) e salve como `public/img/gts.webp` (WebP com
+   transparência, ~800 px de largura, até ~150 KB). Se a proporção mudar, ajuste
+   `aspect-ratio` em `.hero-stage` (globals.css).
+3. Se o farol ficar em outro lugar da foto, ajuste `left`/`top` de `.scooter-headlight`
+   (bloco "Cena da scooter na abertura" em `src/app/globals.css`).
 
 ## Publicar
 

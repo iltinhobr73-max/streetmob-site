@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { StoreSettingsProvider } from "@/components/layout/StoreSettingsProvider";
 import { getStoreSettings } from "@/lib/storeSettings";
 import { Footer } from "@/components/layout/Footer";
@@ -17,7 +19,10 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       >
         Pular para o conteúdo
       </a>
-      <Header />
+      {/* O cabeçalho lê o endereço da página (usePathname): em rotas dinâmicas isso exige Suspense. */}
+      <Suspense fallback={null}>
+        <Header />
+      </Suspense>
       <main id="conteudo" className="flex-1">
         {children}
       </main>
