@@ -48,7 +48,7 @@ export function CatalogView({ products }: { products: Product[] }) {
 
   const results = useMemo(() => applyFilters(products, filtros), [products, filtros]);
 
-  const activeCount = (filtros.busca ? 1 : 0) + (filtros.somenteDisponiveis ? 1 : 0) + (filtros.ordem !== "destaques" ? 1 : 0);
+  const activeCount = (filtros.busca ? 1 : 0) + (filtros.somenteDisponiveis ? 1 : 0) + (filtros.ordem !== "destaques" ? 1 : 0) + (filtros.precoMin !== undefined ? 1 : 0) + (filtros.precoMax !== undefined ? 1 : 0);
   /** Limpa busca, ordem e disponibilidade (mantém a categoria, a menos que `tudo`). */
   const clear = (tudo = false) => {
     setBusca("");
@@ -136,6 +136,23 @@ export function CatalogView({ products }: { products: Product[] }) {
             className="relative h-6 w-11 rounded-full bg-steel transition-colors peer-checked:bg-volt peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-volt after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-chalk after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-ink"
           />
           <span className="text-sm text-chalk">Só disponíveis</span>
+        </label>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="flex min-w-36 flex-col gap-1 text-xs text-fog">
+          Preço mínimo (R$)
+          <input type="number" min="0" step="1" defaultValue={filtros.precoMin ?? ""} key={`min-${filtros.precoMin ?? ""}`}
+            onBlur={(e) => update({ precoMin: e.target.value.trim() === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            className="h-11 rounded-xl border border-steel bg-carbon px-3 text-sm text-chalk" placeholder="Sem mínimo" />
+        </label>
+        <label className="flex min-w-36 flex-col gap-1 text-xs text-fog">
+          Preço máximo (R$)
+          <input type="number" min="0" step="1" defaultValue={filtros.precoMax ?? ""} key={`max-${filtros.precoMax ?? ""}`}
+            onBlur={(e) => update({ precoMax: e.target.value.trim() === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            className="h-11 rounded-xl border border-steel bg-carbon px-3 text-sm text-chalk" placeholder="Sem máximo" />
         </label>
       </div>
 
