@@ -33,7 +33,7 @@ export function Hero({ settings }: { settings: StoreSettings }) {
         <div className="max-w-xl lg:max-w-[610px]">
           <div className="inline-flex items-center gap-3 text-[0.7rem] font-bold tracking-[0.19em] text-volt uppercase sm:text-xs">
             <span className="block h-px w-7 bg-volt" aria-hidden="true" />
-            Mobilidade elétrica em Pedro Leopoldo
+            Streetmob · Mobilidade elétrica
           </div>
 
           <h1
