@@ -1,10 +1,14 @@
+"use client";
+
+import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { WhatsAppIcon } from "@/components/icons";
 import { whatsappLink } from "@/lib/format";
 
 export function WhatsAppFab() {
+  const settings = useStoreSettings();
   return (
     <a
-      href={whatsappLink()}
+      href={whatsappLink(undefined, settings.whatsapp)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Conversar com a Streetmob no WhatsApp"
