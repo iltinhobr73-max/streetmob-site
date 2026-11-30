@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { supabaseEnv } from "@/lib/supabase/env";
+import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { redirect } from "next/navigation";
 
 import { isCategory } from "@/lib/catalog/filters";
@@ -316,5 +317,60 @@ export async function deleteSale(id: string): Promise<ActionResult> {
   if (!supabase) return { ok: false, error };
   const { error: dbError } = await supabase.from("vendas").delete().eq("id", id);
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  return { ok: true };
+}
+
+/** Dados públicos da loja, persistidos em uma única linha com RLS de administrador. */
+export async function saveStoreSettings(input: StoreSettings): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+  const values = { ...input };
+  const required = ["name", "description", "whatsapp", "address", "heroTitle"] as const;
+  for (const field of required) {
+    if (typeof values[field] !== "string" || !values[field].trim()) {
+      return { ok: false, error: "Preencha os dados obrigatórios da loja." };
+    }
+  }
+  values.whatsapp = values.whatsapp.replace(/\D/g, "");
+  if (!/^\d{10,15}$/.test(values.whatsapp)) return { ok: false, error: "WhatsApp inválido. Use DDI + DDD + número." };
+  for (const key of ["instagramUrl", "mapsUrl", "reviewUrl"] as const) {
+    const value = values[key].trim();
+    if (!value) continue;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:") throw new Error();
+    } catch {
+      return { ok: false, error: `O campo ${key} precisa de um link HTTPS válido.` };
+    }
+  }
+  if (values.logoUrl && !values.logoUrl.startsWith("/")) {
+    try {
+      const url = new URL(values.logoUrl);
+      if (url.protocol !== "https:") throw new Error();
+    } catch {
+      return { ok: false, error: "Logo inválida. Use uma imagem enviada pelo painel." };
+    }
+  }
+  if (!Array.isArray(values.hours) || values.hours.length < 1 || values.hours.length > 7) {
+    return { ok: false, error: "Horários inválidos." };
+  }
+  const seen = new Set<number>();
+  for (const h of values.hours) {
+    if (!h || typeof h.label !== "string" || !Array.isArray(h.days) || !h.days.length) return { ok: false, error: "Dia ou horário inválido." };
+    for (const day of h.days) {
+      if (!Number.isInteger(day) || day < 0 || day > 6 || seen.has(day)) return { ok: false, error: "Dias da semana duplicados ou inválidos." };
+      seen.add(day);
+    }
+    const validTime = (t: string | null) => t === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    if (!validTime(h.open) || !validTime(h.close) || Boolean(h.open) !== Boolean(h.close)) {
+      return { ok: false, error: "Informe abertura e fechamento juntos, ou deixe ambos vazios." };
+    }
+    if (h.open && h.close && h.open >= h.close) return { ok: false, error: "Abertura precisa ser anterior ao fechamento." };
+  }
+  if (seen.size !== 7) return { ok: false, error: "Configure todos os sete dias da semana." };
+  const { error: dbError } = await supabase.from("configuracoes_loja")
+    .upsert({ id: 1, dados: values, atualizado_em: new Date().toISOString() }, { onConflict: "id" });
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  refreshSite();
   return { ok: true };
 }
