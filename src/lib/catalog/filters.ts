@@ -112,7 +112,7 @@ export function applyFilters(products: Product[], filtros: ProductFilters = {}):
  * Valores inválidos são ignorados; valores padrão não aparecem na URL.
  */
 function parsePriceParam(value: string | null): number | undefined {
-  if (!value || !/^\\d+(?:\\.\\d{1,2})?$/.test(value)) return undefined;
+  if (!value || !/^\d+(?:\.\d{1,2})?$/.test(value)) return undefined;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 && n <= 100000000 ? n : undefined;
 }
