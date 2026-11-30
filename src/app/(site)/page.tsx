@@ -47,7 +47,11 @@ export default async function HomePage() {
                 </Link>
               }
             />
-            <ProductGrid products={featured} columns={featured.length % 3 === 0 ? 3 : 4} className="mt-12" />
+            <ProductGrid
+              products={featured}
+              columns={featured.length === 2 ? 2 : featured.length % 3 === 0 ? 3 : 4}
+              className={`mt-12 ${featured.length === 1 ? "max-w-xl" : ""}`}
+            />
           </div>
         </section>
       )}
