@@ -1,4 +1,3 @@
-import { Reveal, RevealItem } from "@/components/ui/Reveal";
 import type { Product } from "@/lib/catalog/types";
 
 import { ProductCard } from "./ProductCard";
@@ -9,7 +8,7 @@ export const COLUMNS = {
   4: "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
 } as const;
 
-/** Grade de produtos que entra em cascata ao rolar. */
+/** Grade de produtos leve e sem animação por item. */
 export function ProductGrid({
   products,
   className = "",
@@ -21,13 +20,13 @@ export function ProductGrid({
   columns?: keyof typeof COLUMNS;
 }) {
   return (
-    <Reveal stagger as="ul" className={`grid gap-5 ${COLUMNS[columns]} ${className}`}>
+    <ul className={`grid gap-5 ${COLUMNS[columns]} ${className}`}>
       {products.map((p) => (
-        <RevealItem as="li" key={p.id}>
+        <li key={p.id}>
           <ProductCard product={p} />
-        </RevealItem>
+        </li>
       ))}
-    </Reveal>
+    </ul>
   );
 }
 
