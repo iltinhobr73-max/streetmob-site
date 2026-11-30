@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { supabaseEnv } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 
 import { isCategory } from "@/lib/catalog/filters";
@@ -138,20 +139,29 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
 
 /** Caminho do arquivo no Storage a partir da URL pública (só fotos do nosso bucket). */
 function storagePath(url: string): string | null {
-  const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
-  const i = url.indexOf(marker);
-  return i === -1 ? null : decodeURIComponent(url.slice(i + marker.length));
+  const env = supabaseEnv();
+  if (!env) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.origin !== new URL(env.url).origin) return null;
+    const prefix = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+    if (!parsed.pathname.startsWith(prefix)) return null;
+    const path = decodeURIComponent(parsed.pathname.slice(prefix.length));
+    // Só arquivos criados pelo upload do painel; nunca remover fotos antigas ou externas.
+    return /^(produtos|banners)\/\d{4}\/[0-9a-f-]{36}\.webp$/i.test(path) ? path : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteProduct(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { data, error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("fotos").single();
+  const { error: dbError } = await supabase.from("produtos").delete().eq("id", id).select("id").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  const paths = ((data?.fotos as string[] | null) ?? []).map(storagePath).filter((p): p is string => p !== null);
-  if (paths.length) await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+  // Mantém fotos no Storage: outros produtos (incluindo duplicados) podem reutilizá-las.
 
   refreshSite();
   return { ok: true };
@@ -182,7 +192,46 @@ export async function discardUploads(urls: string[]): Promise<void> {
   const { supabase } = await adminOrError();
   if (!supabase) return;
   const paths = urls.map(storagePath).filter((p): p is string => p !== null);
-  if (paths.length) await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+  if (!paths.length) return;
+  // Nunca apagar uma imagem atualmente referenciada por um produto ou banner.
+  const [products, banners] = await Promise.all([
+    supabase.from("produtos").select("fotos"),
+    supabase.from("banners").select("imagem_url"),
+  ]);
+  if (products.error || banners.error) return; // na dúvida, preservar
+  const used = new Set<string>();
+  for (const product of products.data ?? []) {
+    for (const url of product.fotos ?? []) {
+      const path = storagePath(url);
+      if (path) used.add(path);
+    }
+  }
+  for (const banner of banners.data ?? []) {
+    const path = storagePath(banner.imagem_url);
+    if (path) used.add(path);
+  }
+  const safe = paths.filter((p) => !used.has(p));
+  if (safe.length) await supabase.storage.from(STORAGE_BUCKET).remove(safe);
+}
+
+/** Duplica cadastro e referências de fotos sem modificar os arquivos originais. */
+export async function duplicateProduct(id: string): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: "Produto inválido." };
+  const { data: original, error: readError } = await supabase.from("produtos").select("*").eq("id", id).single();
+  if (readError || !original) return { ok: false, error: "Produto não encontrado." };
+
+  const { id: _id, criado_em: _created, atualizado_em: _updated, ...copy } = original;
+  void _id; void _created; void _updated;
+  // Slug com sufixo único: cópia nunca sobrescreve o produto original.
+  const slug = `${String(original.slug).slice(0, 100)}-copia-${crypto.randomUUID().slice(0, 8)}`;
+  const { data, error: dbError } = await supabase.from("produtos")
+    .insert({ ...copy, slug, nome: `${original.nome} (cópia)`, destaque: false })
+    .select("id").single();
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  refreshSite();
+  return { ok: true, id: data.id as string };
 }
 
 // ---------- Banners ----------------------------------------------------------
@@ -222,11 +271,10 @@ export async function deleteBanner(id: string): Promise<ActionResult> {
   const { supabase, error } = await adminOrError();
   if (!supabase) return { ok: false, error };
 
-  const { data, error: dbError } = await supabase.from("banners").delete().eq("id", id).select("imagem_url").single();
+  const { error: dbError } = await supabase.from("banners").delete().eq("id", id).select("id").single();
   if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
 
-  const path = storagePath(String(data?.imagem_url ?? ""));
-  if (path) await supabase.storage.from(STORAGE_BUCKET).remove([path]);
+  // Não apaga imagem compartilhada com outros banners/produtos.
 
   refreshSite();
   return { ok: true };
