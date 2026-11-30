@@ -73,7 +73,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
           preload={eager}
           loading={eager ? undefined : "lazy"}
           sizes="(min-width: 1280px) 300px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
-          className={`object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] ${sold ? "grayscale" : ""}`}
+          className={`object-contain transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] ${sold ? "grayscale" : ""}`}
         />
         <div className="absolute top-3 left-3 z-20 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-volt px-2.5 py-1 text-xs font-bold text-ink">
