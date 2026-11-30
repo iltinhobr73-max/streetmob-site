@@ -6,7 +6,6 @@ import { HoursList } from "@/components/store/HoursList";
 import { OpenStatus } from "@/components/store/OpenStatus";
 import { ParallaxImage } from "@/components/ui/ParallaxImage";
 import { Reveal } from "@/components/ui/Reveal";
-import { store } from "@/config/store";
 import { whatsappLink } from "@/lib/format";
 
 export function VisitStore({ settings }: { settings: StoreSettings }) {
