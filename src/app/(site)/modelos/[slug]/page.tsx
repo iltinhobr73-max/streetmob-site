@@ -14,6 +14,7 @@ import { SpecList } from "@/components/product/specs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { OpenStatus } from "@/components/store/OpenStatus";
 import { store } from "@/config/store";
+import { getStoreSettings } from "@/lib/storeSettings";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { applyFilters, CATEGORY_META, FALLBACK_IMAGE } from "@/lib/catalog/filters";
 import { categoryPath, priceLabel, productPath, productUrl, productWhatsappLink } from "@/lib/format";
@@ -64,7 +65,7 @@ const STATUS_LABEL = {
 
 async function ProductDetails({ params }: { params: PageProps<"/modelos/[slug]">["params"] }) {
   const { slug } = await params;
-  const [product, all] = await Promise.all([getProductBySlug(slug), getProducts()]);
+  const [product, all, settings] = await Promise.all([getProductBySlug(slug), getProducts(), getStoreSettings()]);
   if (!product) notFound();
 
   const meta = CATEGORY_META[product.categoria];
@@ -136,7 +137,7 @@ async function ProductDetails({ params }: { params: PageProps<"/modelos/[slug]">
                 <p className="rounded-2xl border border-signal/40 bg-signal/10 p-4 text-chalk">
                   Este modelo já foi vendido. Chame a gente no WhatsApp para saber quando chega outro igual ou ver opções parecidas.
                 </p>
-                <a href={productWhatsappLink(product)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-14">
+                <a href={productWhatsappLink(product, settings.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-14">
                   <WhatsAppIcon size={20} />
                   Perguntar por modelos parecidos
                 </a>
@@ -154,7 +155,7 @@ async function ProductDetails({ params }: { params: PageProps<"/modelos/[slug]">
             <OpenStatus />
             <p className="flex items-center gap-2 text-fog">
               <MapPin size={16} className="text-volt" aria-hidden="true" />
-              Pronto para ver e testar na loja em {store.cityLabel}
+              Pronto para ver e testar na loja em {settings.address}
             </p>
             <p className="flex items-center gap-2 text-fog">
               <Clock size={16} className="text-volt" aria-hidden="true" />
