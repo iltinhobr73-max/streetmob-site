@@ -13,7 +13,6 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 60, expire: 3600 });
   cacheTag("catalogo");
-  if (process.env.CATALOG_SOURCE !== "supabase") return defaultSettings;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return defaultSettings;
