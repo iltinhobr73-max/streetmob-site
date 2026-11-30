@@ -25,7 +25,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       </main>
       <Footer settings={settings} />
       <WhatsAppFab />
-      <JsonLd data={localBusinessJsonLd()} />
+      <JsonLd data={localBusinessJsonLd(settings)} />
     </StoreSettingsProvider>
   );
 }
