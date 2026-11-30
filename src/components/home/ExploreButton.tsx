@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { scrollToElement } from "@/components/layout/SmoothScroll";
 
 export function ExploreButton({ target }: { target: string }) {
@@ -10,9 +11,10 @@ export function ExploreButton({ target }: { target: string }) {
         e.preventDefault();
         scrollToElement(target);
       }}
-      className="btn display min-h-14 animate-pulse-glow bg-ink/40 px-8 text-xl tracking-wide text-chalk uppercase backdrop-blur-sm hover:bg-volt hover:text-ink"
+      className="btn btn-volt min-h-13 w-full px-7 text-sm font-bold sm:w-auto"
     >
-      [ Explorar modelos ]
+      Explorar modelos
+      <ArrowUpRight size={18} aria-hidden="true" />
     </a>
   );
 }
