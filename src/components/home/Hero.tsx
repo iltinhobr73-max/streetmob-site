@@ -4,11 +4,13 @@ import Image from "next/image";
 import { store } from "@/config/store";
 
 import { ExploreButton } from "./ExploreButton";
+import { HeroScrollFade } from "./HeroScrollFade";
 import { HeroVideo } from "./HeroVideo";
 
 const HEADLINE = store.slogans.hero.split(" ");
 
-// Linhas de LED que cruzam a tela na abertura, como no vídeo da marca.
+// Desktop: linhas de LED que estendem para a tela toda as luzes que acendem no
+// vídeo. (No celular o vídeo ocupa a tela e já tem as próprias linhas.)
 const STREAKS = [
   { top: "24%", width: "70vw", angle: "-24deg", delay: 0.05 },
   { top: "60%", width: "55vw", angle: "-31deg", delay: 0.3 },
@@ -33,7 +35,7 @@ export function Hero() {
         className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(7_8_7/0.85)_30%,rgb(7_8_7/0)_58%),linear-gradient(180deg,rgb(7_8_7/0.5)_0%,transparent_20%,transparent_75%,var(--color-ink)_100%)] lg:block"
       />
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
         {STREAKS.map((s) => (
           <span
             key={s.top}
@@ -43,7 +45,11 @@ export function Hero() {
         ))}
       </div>
 
-      <div className="container-x relative z-10 flex h-full flex-col items-center pt-20 pb-24 text-center sm:pt-24 sm:pb-16 lg:items-start lg:justify-center lg:pt-16 lg:pb-16 lg:text-left">
+      {/*
+        Sequência: primeiro só o vídeo (a garagem acende, ~1 s); o texto entra
+        quando a scooter aparece.
+      */}
+      <HeroScrollFade className="container-x relative z-10 flex h-full flex-col items-center pt-20 pb-24 text-center sm:pt-24 sm:pb-16 lg:items-start lg:justify-center lg:pt-16 lg:pb-16 lg:text-left">
         <Image
           src="/img/logo.png"
           alt="Logo Streetmob"
@@ -51,7 +57,7 @@ export function Hero() {
           height={112}
           loading="eager"
           className="hero-badge size-20 rounded-full shadow-[0_0_60px_-10px_rgb(143_227_58/0.6)] sm:size-24 lg:size-28"
-          style={delay(0.2)}
+          style={delay(0.8)}
         />
 
         <h1
@@ -59,7 +65,7 @@ export function Hero() {
           className="display mt-5 max-w-[13ch] text-[clamp(2.6rem,8.6vw,6.25rem)] text-chalk uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.7)] lg:mt-8 lg:max-w-[11ch]"
         >
           {HEADLINE.map((word, i) => (
-            <span key={word} className="hero-rise mr-[0.22em] last:mr-0" style={delay(0.45 + i * 0.12)}>
+            <span key={word} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
               {word}
             </span>
           ))}
@@ -67,26 +73,25 @@ export function Hero() {
 
         <p
           className="hero-rise mt-4 text-[clamp(0.8rem,3vw,1.05rem)] font-semibold tracking-[0.24em] text-chalk/85 uppercase [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] lg:mt-6"
-          style={delay(1)}
+          style={delay(1.5)}
         >
           Bicicletas <span className="text-volt">•</span> Scooters <span className="text-volt">•</span> Motinhas
         </p>
-        <p className="hero-rise mt-5 hidden max-w-[40ch] text-lg text-fog lg:block" style={delay(1.1)}>
+        <p className="hero-rise mt-5 hidden max-w-[40ch] text-lg text-fog lg:block" style={delay(1.6)}>
           {store.slogans.quality}
         </p>
 
-        <div className="hero-rise mt-auto lg:mt-10" style={delay(1.25)}>
+        <div className="hero-rise mt-auto lg:mt-10" style={delay(1.8)}>
           <ExploreButton target="#explorar" />
         </div>
-      </div>
+      </HeroScrollFade>
 
-      <span
-        className="hero-rise absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs text-fog sm:flex"
-        style={delay(1.6)}
-      >
-        Role para conhecer
-        <ChevronDown size={18} className="hero-cue text-volt" aria-hidden="true" />
-      </span>
+      <HeroScrollFade className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 sm:block">
+        <span className="hero-rise flex-col items-center gap-1 text-xs text-fog sm:flex" style={delay(2.2)}>
+          Role para conhecer
+          <ChevronDown size={18} className="hero-cue text-volt" aria-hidden="true" />
+        </span>
+      </HeroScrollFade>
     </section>
   );
 }
