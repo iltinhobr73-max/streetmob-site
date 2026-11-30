@@ -12,6 +12,7 @@ import { CATEGORY_META, FALLBACK_IMAGE, isCategory } from "@/lib/catalog/filters
 import { formatPrice } from "@/lib/format";
 
 import { inputClass } from "./Field";
+import { SaleForm } from "./SaleForm";
 
 const STATUS_OPTIONS = [
   { value: "disponivel", label: "Disponível" },
@@ -24,18 +25,29 @@ export function ProductList({ products }: { products: AdminProduct[] }) {
   const [busca, setBusca] = useState("");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // Moto que acabou de ser marcada como vendida: oferece registrar a venda.
+  const [saleFor, setSaleFor] = useState<AdminProduct | null>(null);
 
   const visible = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return termo ? products.filter((p) => `${p.nome} ${p.marca ?? ""}`.toLowerCase().includes(termo)) : products;
   }, [products, busca]);
 
-  const run = (task: () => Promise<{ ok: boolean; error?: string }>, success: string) =>
+  const run = (task: () => Promise<{ ok: boolean; error?: string }>, success: string, after?: () => void) =>
     startTransition(async () => {
       const result = await task();
       setMessage(result.ok ? { ok: true, text: success } : { ok: false, text: result.error ?? "Erro." });
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        router.refresh();
+        after?.();
+      }
     });
+
+  const saleOptions = products.map((x) => ({
+    id: x.id,
+    nome: x.nome,
+    preco: x.preco_promocional !== null ? Number(x.preco_promocional) : x.preco !== null ? Number(x.preco) : null,
+  }));
 
   if (!products.length) {
     return (
@@ -105,12 +117,14 @@ export function ProductList({ products }: { products: AdminProduct[] }) {
                 <select
                   id={`status-${p.id}`}
                   value={p.status ?? "disponivel"}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const status = e.target.value as (typeof STATUS_OPTIONS)[number]["value"];
                     run(
-                      () => quickUpdate(p.id, { status: e.target.value as (typeof STATUS_OPTIONS)[number]["value"] }),
+                      () => quickUpdate(p.id, { status }),
                       `Situação de ${p.nome} atualizada.`,
-                    )
-                  }
+                      status === "vendido" ? () => setSaleFor(p) : undefined,
+                    );
+                  }}
                   className="h-11 rounded-full border border-steel bg-carbon px-3 text-sm text-chalk focus:border-volt focus:outline-none"
                 >
                   {STATUS_OPTIONS.map((o) => (
@@ -140,6 +154,27 @@ export function ProductList({ products }: { products: AdminProduct[] }) {
         })}
       </ul>
       {!visible.length && <p className="mt-6 text-fog">Nenhum produto com esse nome.</p>}
+
+      {saleFor && (
+        <div role="dialog" aria-modal="true" aria-label="Registrar venda" className="fixed inset-0 z-50 flex items-end justify-center bg-ink/80 p-4 backdrop-blur sm:items-center">
+          <div className="max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-steel bg-graphite p-4 sm:p-6">
+            <p className="mb-3 text-sm text-volt-soft">{saleFor.nome} marcada como vendida. Quer registrar a venda no controle de faturamento?</p>
+            <SaleForm
+              products={saleOptions}
+              initial={{
+                produto_id: saleFor.id,
+                produto_nome: saleFor.nome,
+                valor: saleOptions.find((o) => o.id === saleFor.id)?.preco ?? null,
+              }}
+              onDone={() => {
+                setSaleFor(null);
+                setMessage({ ok: true, text: `Venda de ${saleFor.nome} registrada.` });
+              }}
+              onCancel={() => setSaleFor(null)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Image as ImageIcon, LogOut, Package } from "lucide-react";
+import { ChartColumn, ExternalLink, Image as ImageIcon, LogOut, Package } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,6 +8,7 @@ import { signOut } from "@/lib/admin/actions";
 
 const LINKS = [
   { href: "/admin", label: "Produtos", icon: Package },
+  { href: "/admin/vendas", label: "Vendas", icon: ChartColumn },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
 ];
 

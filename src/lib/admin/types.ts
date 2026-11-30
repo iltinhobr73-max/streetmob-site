@@ -13,3 +13,25 @@ export type ActionResult = { ok: true; id?: string } | { ok: false; error: strin
 
 export type AdminProduct = ProdutoRow;
 export type AdminBanner = BannerRow;
+
+export const PAYMENT_METHODS = {
+  pix: "Pix",
+  cartao: "Cartão",
+  dinheiro: "Dinheiro",
+  financiamento: "Financiamento",
+  outro: "Outro",
+} as const;
+export type PaymentMethod = keyof typeof PAYMENT_METHODS;
+
+export interface SaleRow {
+  id: string;
+  produto_id: string | null;
+  produto_nome: string;
+  valor: number | string;
+  /** "AAAA-MM-DD" */
+  data: string;
+  forma_pagamento: PaymentMethod;
+  observacao: string | null;
+}
+
+export type SaleInput = Omit<SaleRow, "id" | "valor"> & { valor: number | null };

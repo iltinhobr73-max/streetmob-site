@@ -8,7 +8,7 @@ import { STORAGE_BUCKET } from "@/lib/supabase/env";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 import { requireAdmin } from "./auth";
-import type { ActionResult, BannerInput, ProductInput } from "./types";
+import type { ActionResult, BannerInput, ProductInput, SaleInput } from "./types";
 
 const STATUS = ["disponivel", "vendido", "sob_encomenda"] as const;
 
@@ -28,6 +28,7 @@ function friendly(message: string, code?: string): string {
   if (code === "23505") return "Já existe um produto com esse endereço (slug). Troque o nome ou o slug.";
   if (code === "42501" || /row-level security/i.test(message)) return "Sem permissão para salvar. Saia e entre de novo no painel.";
   if (code === "23514") return "Algum valor está fora do permitido (ex.: preço negativo).";
+  if (code === "42P01" || code === "PGRST205") return "Falta criar a tabela no banco: rode o arquivo supabase/vendas.sql no SQL Editor do Supabase.";
   return `Não foi possível salvar: ${message}`;
 }
 
@@ -228,5 +229,44 @@ export async function deleteBanner(id: string): Promise<ActionResult> {
   if (path) await supabase.storage.from(STORAGE_BUCKET).remove([path]);
 
   refreshSite();
+  return { ok: true };
+}
+
+// ---------- Vendas -----------------------------------------------------------
+
+const PAYMENTS = ["pix", "cartao", "dinheiro", "financiamento", "outro"] as const;
+
+export async function saveSale(id: string | null, input: SaleInput): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+
+  const nome = cleanText(input.produto_nome);
+  if (!nome) return { ok: false, error: "Informe o que foi vendido." };
+  const valor = cleanNumber(input.valor);
+  if (valor === null) return { ok: false, error: "Informe o valor da venda." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.data ?? "")) return { ok: false, error: "Informe a data da venda." };
+  const forma = PAYMENTS.includes(input.forma_pagamento) ? input.forma_pagamento : "outro";
+
+  const row = {
+    produto_id: input.produto_id || null,
+    produto_nome: nome,
+    valor,
+    data: input.data,
+    forma_pagamento: forma,
+    observacao: cleanText(input.observacao),
+  };
+  const query = id
+    ? supabase.from("vendas").update(row).eq("id", id).select("id").single()
+    : supabase.from("vendas").insert(row).select("id").single();
+  const { data, error: dbError } = await query;
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
+  return { ok: true, id: data.id as string };
+}
+
+export async function deleteSale(id: string): Promise<ActionResult> {
+  const { supabase, error } = await adminOrError();
+  if (!supabase) return { ok: false, error };
+  const { error: dbError } = await supabase.from("vendas").delete().eq("id", id);
+  if (dbError) return { ok: false, error: friendly(dbError.message, dbError.code) };
   return { ok: true };
 }

@@ -12,6 +12,7 @@
   --color-volt-soft: #b9f07f;
   --color-signal: #ff5a4f; /* vendido / alerta */
   --color-signal-soft: #ffb0a9; /* texto sobre fundo de alerta */
+  --color-chart: #6db52a; /* barras de gráfico (validado para fundo escuro) */
 
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-sans: var(--font-dm-sans), system-ui, sans-serif;

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireAdmin } from "./auth";
-import type { AdminBanner, AdminProduct } from "./types";
+import type { AdminBanner, AdminProduct, SaleRow } from "./types";
 
 // Leituras do painel: sempre ao vivo (sem cache), com a sessão do administrador.
 
@@ -25,4 +25,22 @@ export async function listBanners(): Promise<AdminBanner[]> {
   const { data, error } = await supabase.from("banners").select("*").order("ordem", { ascending: true });
   if (error) throw new Error(`Não foi possível carregar os banners: ${error.message}`);
   return (data ?? []) as AdminBanner[];
+}
+
+/** Vendas dos últimos 12 meses até o mês escolhido (inclusive), mais recentes primeiro. */
+export async function listSales(year: number, month: number): Promise<{ sales: SaleRow[]; missingTable: boolean }> {
+  const { supabase } = await requireAdmin();
+  const from = new Date(Date.UTC(year, month - 12, 1)).toISOString().slice(0, 10);
+  const to = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  const { data, error } = await supabase
+    .from("vendas")
+    .select("*")
+    .gte("data", from)
+    .lt("data", to)
+    .order("data", { ascending: false })
+    .order("criado_em", { ascending: false });
+  // Tabela ainda não criada (rodar supabase/vendas.sql).
+  if (error && (error.code === "42P01" || error.code === "PGRST205")) return { sales: [], missingTable: true };
+  if (error) throw new Error(`Não foi possível carregar as vendas: ${error.message}`);
+  return { sales: (data ?? []) as SaleRow[], missingTable: false };
 }
