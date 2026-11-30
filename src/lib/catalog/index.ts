@@ -73,6 +73,7 @@ export async function getCategories(): Promise<CategoryInfo[]> {
   return CATEGORIES.map((slug) => ({
     slug,
     ...CATEGORY_META[slug],
+    imagem: all.find((p) => p.categoria === slug && p.status !== "vendido" && p.fotos[0])?.fotos[0] ?? CATEGORY_META[slug].imagem,
     total: all.filter((p) => p.categoria === slug).length,
   }));
 }
