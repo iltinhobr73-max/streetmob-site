@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
 
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import { MotionProvider } from "@/components/layout/MotionProvider";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
-import { JsonLd } from "@/components/seo/JsonLd";
 import { store } from "@/config/store";
-import { localBusinessJsonLd } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -73,22 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${sans.variable} antialiased`}>
       <body className="flex min-h-svh flex-col">
-        <a
-          href="#conteudo"
-          className="sr-only z-[60] rounded-full bg-volt px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-        >
-          Pular para o conteúdo
-        </a>
-        <MotionProvider>
-          <SmoothScroll />
-          <Header />
-          <main id="conteudo" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <WhatsAppFab />
-        </MotionProvider>
-        <JsonLd data={localBusinessJsonLd()} />
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
