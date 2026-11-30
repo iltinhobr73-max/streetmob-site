@@ -91,6 +91,7 @@ function validateProduct(input: ProductInput): { row: Record<string, unknown> } 
   }
 
   const fotos = (input.fotos ?? []).filter((f) => typeof f === "string" && f.length > 0).slice(0, 12);
+  if (fotos.some((f) => !f.startsWith("/") && !/^https:\/\//.test(f))) return { error: "Foto inválida. Envie a imagem pelo painel." };
   const cores = (input.cores ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 12);
   const int = (v: unknown) => {
     const n = cleanNumber(v);
@@ -246,7 +247,7 @@ export async function saveBanner(id: string | null, input: BannerInput): Promise
   if (!titulo) return { ok: false, error: "Informe o título do banner." };
   if (!imagem) return { ok: false, error: "Envie a imagem do banner." };
   const link = cleanText(input.link);
-  if (link && !link.startsWith("/") && !/^https?:\/\//.test(link)) {
+  if (link && (!link.startsWith("/") || link.startsWith("//")) && !/^https:\/\//.test(link)) {
     return { ok: false, error: 'O link deve começar com "/" (página do site) ou "https://".' };
   }
 
