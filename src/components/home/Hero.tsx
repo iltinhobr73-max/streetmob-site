@@ -4,7 +4,6 @@ import Image from "next/image";
 import { WhatsAppIcon } from "@/components/icons";
 import { whatsappLink } from "@/lib/format";
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
-import { store } from "@/config/store";
 
 import { ExploreButton } from "./ExploreButton";
 import { HeroScrollFade } from "./HeroScrollFade";
@@ -69,7 +68,7 @@ export function Hero({ settings }: { settings: StoreSettings }) {
           className="display mt-5 max-w-[13ch] text-[clamp(2.6rem,8.6vw,6.25rem)] text-chalk uppercase [text-shadow:0_2px_24px_rgb(0_0_0/0.7)] lg:mt-8 lg:max-w-[11ch]"
         >
           {headline.map((word, i) => (
-            <span key={word} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
+            <span key={`${word}-${i}`} className="hero-rise mr-[0.22em] last:mr-0" style={delay(1 + i * 0.1)}>
               {word}
             </span>
           ))}
