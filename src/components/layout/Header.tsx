@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { useOverlay } from "@/components/layout/SmoothScroll";
 import { navLinks, store } from "@/config/store";
@@ -35,6 +36,7 @@ function FavoritesLink({ onClick }: { onClick?: () => void }) {
 }
 
 export function Header() {
+  const settings = useStoreSettings();
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -77,7 +79,7 @@ export function Header() {
       >
         <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-[72px]">
           <Link href="/" onClick={close} className="flex items-center gap-3" aria-label="Streetmob, página inicial">
-            <Image src="/img/logo.png" alt="" width={44} height={44} loading="eager" className="size-11 rounded-full" />
+            <Image src={settings.logoUrl} alt="" width={44} height={44} loading="eager" className="size-11 rounded-full" />
             <span className="display text-[1.45rem] tracking-tight">
               STREET<span className="text-volt">MOB</span>
             </span>
@@ -105,7 +107,7 @@ export function Header() {
           <div className="flex items-center gap-1">
             <FavoritesLink onClick={close} />
             <a
-              href={whatsappLink()}
+              href={whatsappLink(undefined, settings.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-volt ml-2 hidden min-h-11 px-5 text-sm lg:inline-flex"
@@ -166,9 +168,9 @@ export function Header() {
                 <WhatsAppIcon size={20} />
                 Chamar no WhatsApp
               </a>
-              <a href={store.instagram.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full">
+              <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full">
                 <InstagramIcon size={20} />
-                {store.instagram.handle}
+                {settings.instagramHandle}
               </a>
             </div>
           </m.div>
