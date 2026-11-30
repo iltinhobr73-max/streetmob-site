@@ -175,54 +175,12 @@ html.lenis body {
     padding-inline: 1rem;
   }
   @media (min-width: 640px) {
-    /* Botão redondo só com ícone (setas, pausar, redes sociais) */
-  .icon-btn {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    border: 1px solid var(--color-steel);
-    background: rgb(7 8 7 / 0.7);
-    color: var(--color-chalk);
-    backdrop-filter: blur(8px);
-    transition: color 0.2s, border-color 0.2s;
-  }
-  @media (hover: hover) {
-    .icon-btn:hover {
-      border-color: var(--color-volt);
-      color: var(--color-volt);
-    }
-  }
-
-  .container-x {
+    .container-x {
       padding-inline: 1.5rem;
     }
   }
   @media (min-width: 1024px) {
-    /* Botão redondo só com ícone (setas, pausar, redes sociais) */
-  .icon-btn {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    border: 1px solid var(--color-steel);
-    background: rgb(7 8 7 / 0.7);
-    color: var(--color-chalk);
-    backdrop-filter: blur(8px);
-    transition: color 0.2s, border-color 0.2s;
-  }
-  @media (hover: hover) {
-    .icon-btn:hover {
-      border-color: var(--color-volt);
-      color: var(--color-volt);
-    }
-  }
-
-  .container-x {
+    .container-x {
       padding-inline: 2rem;
     }
   }
