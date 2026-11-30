@@ -7,22 +7,22 @@ import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 const POSTER = "/video/poster.jpg";
+const VIDEO_CLASS = "absolute inset-0 h-full w-full object-cover";
 
 /**
- * Cena da abertura: o vídeo toca uma vez (a garagem acende e a scooter surge)
- * e para no último quadro. Depois disso a cena continua viva: o farol "respira"
- * e a câmera se aproxima devagar. Ao rolar a página, a scooter avança em
- * profundidade. Com "movimento reduzido" (ou autoplay bloqueado) mostra a
- * imagem estática, sem nenhum desses efeitos.
+ * Cena da abertura: `intro` toca uma vez (a garagem acende e a scooter surge) e
+ * emenda sem corte em `loop`, em que a câmera gira devagar ao redor da scooter
+ * sem parar. Ao rolar a página, a scooter avança em profundidade.
+ * Com "movimento reduzido" (ou autoplay bloqueado) mostra a imagem estática.
  *
  * Posição e tamanho da cena: classe `.hero-stage` em globals.css.
  */
 export function HeroVideo() {
-  const ref = useRef<HTMLVideoElement>(null);
+  const intro = useRef<HTMLVideoElement>(null);
+  const loop = useRef<HTMLVideoElement>(null);
   const reduce = usePrefersReducedMotion();
   const [blocked, setBlocked] = useState(false);
-  const [ended, setEnded] = useState(false);
-  const showImage = reduce || blocked;
+  const [looping, setLooping] = useState(false);
 
   const { scrollY } = useScroll();
   const scale = useTransform(scrollY, [0, 700], [1, 1.18]);
@@ -30,11 +30,21 @@ export function HeroVideo() {
 
   useEffect(() => {
     if (reduce) return;
-    ref.current?.play().catch(() => setBlocked(true));
+    intro.current?.play().then(
+      () => {
+        // Com a entrada já tocando, começa a baixar o loop para emendar sem espera.
+        if (loop.current) loop.current.preload = "auto";
+      },
+      () => setBlocked(true),
+    );
   }, [reduce]);
 
-  // Os efeitos "vivos" começam quando o vídeo termina (ou já com a imagem estática).
-  const alive = ended || blocked;
+  const startLoop = () => {
+    loop.current?.play().then(
+      () => setLooping(true),
+      () => undefined, // se falhar, fica parado no último quadro da entrada
+    );
+  };
 
   return (
     <div className="absolute inset-0" aria-hidden="true">
@@ -42,28 +52,28 @@ export function HeroVideo() {
       <div className="absolute inset-0 hidden bg-[radial-gradient(38%_55%_at_70%_62%,rgb(143_227_58/0.12),transparent_70%)] lg:block" />
 
       <m.div className="hero-stage" style={reduce ? undefined : { scale, y }}>
-        <div className={`relative h-full w-full ${alive && !reduce ? "hero-drift" : ""}`}>
-          {showImage ? (
-            <Image src={POSTER} alt="" fill sizes="(min-width: 1024px) 60vh, 100vw" className="object-cover" />
-          ) : (
+        {reduce || blocked ? (
+          <Image src={POSTER} alt="" fill sizes="(min-width: 1024px) 60vh, 100vw" className="object-cover" />
+        ) : (
+          <>
+            <video ref={loop} className={VIDEO_CLASS} muted playsInline loop preload="none" disablePictureInPicture>
+              <source src="/video/loop.webm" type="video/webm" />
+              <source src="/video/loop.mp4" type="video/mp4" />
+            </video>
             <video
-              ref={ref}
-              className="absolute inset-0 h-full w-full object-cover"
+              ref={intro}
+              className={`${VIDEO_CLASS} ${looping ? "invisible" : ""}`}
               muted
               playsInline
               preload="metadata"
               disablePictureInPicture
-              onEnded={() => setEnded(true)}
+              onEnded={startLoop}
             >
               <source src="/video/intro.webm" type="video/webm" />
               <source src="/video/intro.mp4" type="video/mp4" />
             </video>
-          )}
-
-          {/* Farol: brilho que pulsa sobre o farol da scooter (41,4% × 48,2% do quadro) */}
-          <span className={`hero-headlight ${alive || showImage ? "is-on" : ""}`} />
-          <span className={`hero-flare ${alive || showImage ? "is-on" : ""}`} />
-        </div>
+          </>
+        )}
       </m.div>
     </div>
   );
