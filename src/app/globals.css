@@ -304,85 +304,171 @@ html.lenis body {
 }
 
 
-/* Hero premium: animação leve de entrada, sem vídeo, parallax ou JS. */
-@keyframes hero-content-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes hero-photo-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.hero-enter {
-  animation: hero-content-in 650ms var(--ease-out-expo) both;
-}
-.hero-enter-first { animation-delay: 50ms; }
-.hero-enter-second { animation-delay: 140ms; }
-.hero-enter-third { animation-delay: 230ms; }
-.hero-enter-fourth { animation-delay: 320ms; }
-.hero-photo-enter {
-  animation: hero-photo-in 850ms var(--ease-out-expo) 170ms both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-enter,
-  .hero-photo-enter {
-    animation: none;
-  }
-}
 
-/* GT-S: entrada cinematográfica discreta, sem alterar a imagem ou carregar vídeo. */
-@keyframes hero-gts-arrival {
-  from { opacity: 0; transform: translate3d(64px, 10px, 0) scale(0.97); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+/* ─────────────────────────────────────────────────────────────────────
+   STREETMOB / CS — cena fotográfica, não um vídeo nem produto renderizado.
+   A imagem recortada precisa estar em public/img/scooter-cs-{640,1080,1600}.webp
+   e a foto original em public/img/scooter-cs.jpg.
+   ───────────────────────────────────────────────────────────────────── */
+.cs-scene {
+  height: clamp(490px, 52vw, 665px);
+  background: linear-gradient(180deg, #080b09 0%, #101512 58%, #171d18 100%);
+  isolation: isolate;
+  border-radius: 22px;
 }
-.hero-gts-enter {
-  animation: hero-gts-arrival 980ms cubic-bezier(0.2, 0.75, 0.2, 1) 180ms both;
+.cs-scene-light {
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 49% 66% at 54% 20%, rgba(224,235,217,.15), transparent 87%),
+    radial-gradient(ellipse 52% 42% at 50% 57%, rgba(189,210,184,.10), transparent 90%);
+  transform: translate3d(var(--cs-bg-x, 0px),var(--cs-bg-y,0px),0);
+  animation: cs-spotlight .6s ease-out both;
+}
+.cs-scene-floor {
+  background:
+    linear-gradient(180deg,rgba(10,13,11,.05),rgba(36,40,36,.12) 25%,rgba(7,9,8,.75) 100%),
+    repeating-linear-gradient(92deg,transparent 0,transparent 138px,rgba(233,239,224,.025) 139px,transparent 140px),
+    linear-gradient(145deg,#272b27,#111512 62%,#080b09);
+  border-top: 1px solid rgba(210,223,200,.075);
+  transform: perspective(600px) rotateX(3deg);
+}
+.cs-floor-contact {
+  background: radial-gradient(ellipse,rgba(0,0,0,.82),transparent 72%);
+  filter: blur(8px);
+}
+.cs-led-line {
+  position: absolute;
+  z-index: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(143,227,58,.45),transparent);
+  opacity: .45;
+  pointer-events: none;
+}
+.cs-led-line-one { top: 39%; right: -8%; width: 48%; }
+.cs-led-line-two { top: 58%; left: -6%; width: 29%; opacity: .23; }
+.cs-scene-depth {
+  transform: translate3d(var(--cs-pointer-x,0px),var(--cs-pointer-y,0px),0)
+             scale(var(--cs-scroll-scale,1));
+  transform-origin: center 78%;
+}
+.cs-scooter-sprite,
+.cs-scooter-reflection {
+  aspect-ratio: 392 / 664;
+  width: auto;
+  max-width: 94%;
+}
+.cs-scooter-in {
+  animation: cs-scooter-drive-in 1.25s cubic-bezier(.18,.8,.18,1) .30s both;
+}
+.cs-scooter-reflection {
+  opacity: .15;
+  transform: scaleY(-.40) translateY(-100%);
+  transform-origin: center top;
+  mask-image: linear-gradient(180deg,rgba(0,0,0,.85),transparent 90%);
+  -webkit-mask-image: linear-gradient(180deg,rgba(0,0,0,.85),transparent 90%);
+  filter: blur(1.5px);
+}
+.cs-headlight {
+  position: absolute;
+  z-index: 3;
+  left: 76%;
+  top: 57%;
+  width: 43%;
+  height: 5.5%;
+  transform: translate(-50%,-50%) rotate(-4deg);
+  border-radius: 100%;
+  background: radial-gradient(ellipse,rgba(239,250,255,.75) 0%,rgba(99,183,255,.32) 34%,transparent 75%);
+  mix-blend-mode: screen;
+  animation: cs-headlight-on .4s ease-out 1.1s both,
+             cs-headlight-breathe 4s ease-in-out 1.5s infinite alternate;
+}
+.cs-headlight-flare {
+  position: absolute;
+  z-index: 4;
+  left: 75%;
+  top: 56.5%;
+  width: 39%;
+  height: 1px;
+  transform: translate(-50%,-50%);
+  background: linear-gradient(90deg,transparent,rgba(218,241,255,.58),transparent);
+  box-shadow: 0 0 13px 1px rgba(74,158,244,.21);
+  animation: cs-headlight-on .4s ease-out 1.1s both;
+}
+.cs-body-glint {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  mask-image: url("/img/scooter-cs-1080.webp");
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-image: url("/img/scooter-cs-1080.webp");
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+.cs-body-glint span {
+  position: absolute;
+  inset-block: -10%;
+  left: -65%;
+  width: 35%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.24) 48%,transparent);
+  transform: skewX(-18deg) translate3d(0,0,0);
+  animation: cs-body-light-pass 7s ease-in-out 1.4s infinite;
+}
+.cs-copy {
+  opacity: 0;
+  animation: cs-copy-in .48s cubic-bezier(.2,.75,.23,1) both;
+}
+.cs-copy-one { animation-delay: 1.40s; }
+.cs-copy-two { animation-delay: 1.52s; }
+.cs-copy-three { animation-delay: 1.64s; }
+.cs-copy-four { animation-delay: 1.76s; }
+.cs-caption { animation: cs-copy-in .48s ease-out 1.92s both; }
+@keyframes cs-spotlight {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cs-scooter-drive-in {
+  0% { opacity: 0; transform: translate3d(12%,0,0); filter: blur(6px); }
+  75% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+@keyframes cs-headlight-on {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cs-headlight-breathe {
+  from { opacity: .85; }
+  to { opacity: 1; }
+}
+@keyframes cs-body-light-pass {
+  0%, 1% { opacity: 0; transform: translate3d(0,0,0) skewX(-18deg); }
+  3% { opacity: .25; }
+  16% { opacity: .25; transform: translate3d(660%,0,0) skewX(-18deg); }
+  19%,100% { opacity: 0; transform: translate3d(660%,0,0) skewX(-18deg); }
+}
+@keyframes cs-copy-in {
+  from { opacity: 0; transform: translate3d(0,16px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
 }
 @media (max-width: 639px) {
-  @keyframes hero-gts-arrival {
-    from { opacity: 0; transform: translate3d(26px, 8px, 0) scale(0.98); }
-    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  }
+  .cs-scene { height: 500px; border-radius: 0; }
+  .cs-scooter-sprite { height: 85%; bottom: 19%; }
+  .cs-scooter-reflection { top: 81%; height: 85%; }
+  .cs-scene-floor { height: 26%; }
+  .cs-scooter-in { animation-duration: 1.12s; }
+  .cs-led-line-two { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-gts-enter { animation: none; }
-}
-
-
-/* Entrada da GT-S: o produto se move dentro da moldura e desacelera no destino.
-   Só transform/opacity, sem reprocessar a fotografia ou animar no scroll. */
-@keyframes gts-arrive {
-  0%   { opacity: 0; transform: translate3d(85%, 8%, 0) scale(.88) rotate(-3deg); }
-  58%  { opacity: 1; }
-  78%  { transform: translate3d(-3%, 0, 0) scale(1.018) rotate(.25deg); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); }
-}
-@keyframes gts-frame-reveal {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes gts-light-pass {
-  0%   { opacity: 0; transform: translate3d(-170%, 0, 0) skewX(-14deg); }
-  18%  { opacity: .32; }
-  82%  { opacity: .24; }
-  100% { opacity: 0; transform: translate3d(490%, 0, 0) skewX(-14deg); }
-}
-.hero-gts-stage { animation: gts-frame-reveal .55s ease-out both; }
-.hero-gts-machine {
-  animation: gts-arrive 1.65s cubic-bezier(.18,.7,.18,1) .25s both;
-  transform-origin: center bottom;
-}
-.hero-gts-sweep { opacity: 0; animation: gts-light-pass 1.35s ease-in-out .55s both; }
-.hero-gts-caption { animation: hero-content-in .6s ease-out 1.2s both; }
-@media (max-width: 639px) {
-  @keyframes gts-arrive {
-    0% { opacity: 0; transform: translate3d(53%, 6%, 0) scale(.9) rotate(-2deg); }
-    70% { opacity: 1; transform: translate3d(-2%, 0, 0) scale(1.01); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  .cs-scene-light, .cs-scooter-in, .cs-headlight,
+  .cs-headlight-flare, .cs-body-glint span, .cs-copy,
+  .cs-caption {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none;
   }
-  .hero-gts-machine { animation-duration: 1.25s; animation-delay: .18s; }
-  .hero-gts-caption { animation-delay: .9s; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-gts-stage, .hero-gts-machine, .hero-gts-sweep, .hero-gts-caption { animation: none !important; opacity: 1; transform: none; }
+  .cs-body-glint span { opacity: 0 !important; }
+  .cs-scene-depth { transform: none !important; }
 }
