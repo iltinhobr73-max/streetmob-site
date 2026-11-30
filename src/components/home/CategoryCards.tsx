@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Reveal, RevealItem } from "@/components/ui/Reveal";
 import type { CategoryInfo } from "@/lib/catalog";
 import { categoryPath } from "@/lib/format";
 
@@ -12,12 +11,12 @@ export function CategoryCards({ categories }: { categories: CategoryInfo[] }) {
         <h2 id="categorias-titulo" className="sr-only">
           Categorias
         </h2>
-        <Reveal stagger as="ul" className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 md:grid-cols-3">
           {categories.map((c) => (
-            <RevealItem as="li" key={c.slug}>
+            <li key={c.slug}>
               <Link
                 href={categoryPath(c.slug)}
-                className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-steel bg-graphite transition-[border-color,box-shadow] duration-500 hover:border-volt/70 hover:shadow-[0_0_50px_-12px_rgb(143_227_58/0.55)]"
+                className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-steel bg-graphite transition-[border-color,box-shadow] duration-500 hover:border-volt/70 "
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
@@ -25,7 +24,7 @@ export function CategoryCards({ categories }: { categories: CategoryInfo[] }) {
                     alt=""
                     fill
                     sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 100vw"
-                    className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.07]"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
@@ -38,9 +37,9 @@ export function CategoryCards({ categories }: { categories: CategoryInfo[] }) {
                   </p>
                 </div>
               </Link>
-            </RevealItem>
+            </li>
           ))}
-        </Reveal>
+        </ul>
       </div>
     </section>
   );
