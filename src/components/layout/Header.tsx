@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { useOverlay } from "@/components/layout/SmoothScroll";
-import { navLinks, store } from "@/config/store";
+import { navLinks } from "@/config/store";
 import { useFavoriteIds } from "@/lib/favorites";
 import { whatsappLink } from "@/lib/format";
 import { EASE_OUT_EXPO } from "@/lib/motion";
