@@ -1,3 +1,4 @@
+import { defaultSettings, type StoreSettings } from "@/lib/storeSettingsDefaults";
 import { store } from "@/config/store";
 
 import { CATEGORY_META, effectivePrice } from "./catalog/filters";
@@ -6,26 +7,26 @@ import { absoluteUrl, productUrl } from "./format";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-export function localBusinessJsonLd() {
+export function localBusinessJsonLd(settings: StoreSettings = defaultSettings) {
   return {
     "@context": "https://schema.org",
     "@type": "BicycleStore",
     "@id": `${store.siteUrl}/#loja`,
-    name: store.name,
-    description: `${store.segment} em ${store.cityLabel}.`,
+    name: settings.name,
+    description: `${settings.description} em ${settings.address}.`,
     url: store.siteUrl,
-    logo: absoluteUrl("/img/logo.png"),
+    logo: absoluteUrl(settings.logoUrl),
     image: absoluteUrl("/img/loja.jpg"),
-    telephone: `+${store.whatsapp.number}`,
+    telephone: `+${settings.whatsapp}`,
     address: {
       "@type": "PostalAddress",
       addressLocality: store.city,
       addressRegion: store.state,
       addressCountry: "BR",
     },
-    hasMap: store.mapsUrl,
-    sameAs: [store.instagram.url],
-    openingHoursSpecification: store.hours
+    hasMap: settings.mapsUrl,
+    sameAs: [settings.instagramUrl],
+    openingHoursSpecification: settings.hours
       .filter((h) => h.open && h.close)
       .map((h) => ({
         "@type": "OpeningHoursSpecification",
