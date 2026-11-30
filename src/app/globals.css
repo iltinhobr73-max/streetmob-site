@@ -347,3 +347,42 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .hero-gts-enter { animation: none; }
 }
+
+
+/* Entrada da GT-S: o produto se move dentro da moldura e desacelera no destino.
+   Só transform/opacity, sem reprocessar a fotografia ou animar no scroll. */
+@keyframes gts-arrive {
+  0%   { opacity: 0; transform: translate3d(85%, 8%, 0) scale(.88) rotate(-3deg); }
+  58%  { opacity: 1; }
+  78%  { transform: translate3d(-3%, 0, 0) scale(1.018) rotate(.25deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0); }
+}
+@keyframes gts-frame-reveal {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes gts-light-pass {
+  0%   { opacity: 0; transform: translate3d(-170%, 0, 0) skewX(-14deg); }
+  18%  { opacity: .32; }
+  82%  { opacity: .24; }
+  100% { opacity: 0; transform: translate3d(490%, 0, 0) skewX(-14deg); }
+}
+.hero-gts-stage { animation: gts-frame-reveal .55s ease-out both; }
+.hero-gts-machine {
+  animation: gts-arrive 1.65s cubic-bezier(.18,.7,.18,1) .25s both;
+  transform-origin: center bottom;
+}
+.hero-gts-sweep { opacity: 0; animation: gts-light-pass 1.35s ease-in-out .55s both; }
+.hero-gts-caption { animation: hero-content-in .6s ease-out 1.2s both; }
+@media (max-width: 639px) {
+  @keyframes gts-arrive {
+    0% { opacity: 0; transform: translate3d(53%, 6%, 0) scale(.9) rotate(-2deg); }
+    70% { opacity: 1; transform: translate3d(-2%, 0, 0) scale(1.01); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .hero-gts-machine { animation-duration: 1.25s; animation-delay: .18s; }
+  .hero-gts-caption { animation-delay: .9s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-gts-stage, .hero-gts-machine, .hero-gts-sweep, .hero-gts-caption { animation: none !important; opacity: 1; transform: none; }
+}
