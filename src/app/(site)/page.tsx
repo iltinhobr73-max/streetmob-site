@@ -8,12 +8,15 @@ import { VisitStore } from "@/components/home/VisitStore";
 import { WhyUs } from "@/components/home/WhyUs";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getStoreSettings } from "@/lib/storeSettings";
+import { Faq } from "@/components/home/Faq";
+import { FinalCta } from "@/components/home/FinalCta";
 import { store } from "@/config/store";
 import { getBanners, getCategories, getFeatured, type Banner } from "@/lib/catalog";
 import { productPath } from "@/lib/format";
 
 export default async function HomePage() {
-  const [categories, banners, featured] = await Promise.all([getCategories(), getBanners(), getFeatured()]);
+  const [categories, banners, featured, settings] = await Promise.all([getCategories(), getBanners(), getFeatured(), getStoreSettings()]);
 
   // Sem banners cadastrados, o carrossel mostra os produtos em destaque.
   const slides: Banner[] = banners.length
@@ -31,10 +34,8 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <Hero settings={settings} />
       <CategoryCards categories={categories} />
-      <BannerCarousel banners={slides} />
-
       {featured.length > 0 && (
         <section id="destaques" aria-labelledby="destaques-titulo" className="scroll-mt-20 bg-ink py-20 sm:py-28">
           <div className="container-x">
@@ -56,9 +57,12 @@ export default async function HomePage() {
         </section>
       )}
 
+      <BannerCarousel banners={slides} />
       <WhyUs />
-      <VisitStore />
-      <InstagramCta />
+      <VisitStore settings={settings} />
+      <Faq />
+      <FinalCta settings={settings} />
+      <InstagramCta settings={settings} />
     </>
   );
 }
