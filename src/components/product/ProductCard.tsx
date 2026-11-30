@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { memo, useRef } from "react";
 
+import { useStoreSettings } from "@/components/layout/StoreSettingsProvider";
 import { WhatsAppIcon } from "@/components/icons";
 import { CATEGORY_META, FALLBACK_IMAGE, hasDiscount } from "@/lib/catalog/filters";
 import type { Product } from "@/lib/catalog/types";
@@ -18,6 +19,7 @@ const TILT = 7; // graus
 
 /** `eager`: pré-carrega a foto (use só no primeiro card visível da página). */
 export const ProductCard = memo(function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
+  const settings = useStoreSettings();
   const reduce = useReducedMotion();
   const rect = useRef<DOMRect | null>(null);
   const rx = useSpring(useMotionValue(0), { stiffness: 220, damping: 20 });
@@ -114,7 +116,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
           </p>
         ) : (
           <a
-            href={productWhatsappLink(product)}
+            href={productWhatsappLink(product, settings.whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-volt relative z-20 min-h-11 w-full"
