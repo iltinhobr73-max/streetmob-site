@@ -2,7 +2,6 @@ import { StoreSettingsProvider } from "@/components/layout/StoreSettingsProvider
 import { getStoreSettings } from "@/lib/storeSettings";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localBusinessJsonLd } from "@/lib/seo";
@@ -18,7 +17,6 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
       >
         Pular para o conteúdo
       </a>
-      <SmoothScroll />
       <Header />
       <main id="conteudo" className="flex-1">
         {children}
