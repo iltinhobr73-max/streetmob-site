@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { requireAdmin } from "@/lib/admin/auth";
 import { ProductList } from "@/components/admin/ProductList";
 import { listProducts } from "@/lib/admin/data";
 
@@ -13,7 +14,8 @@ async function Products() {
   return <ProductList products={products} />;
 }
 
-export default function AdminProductsPage() {
+export default async function AdminProductsPage() {
+  await requireAdmin();
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
