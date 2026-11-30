@@ -1,7 +1,6 @@
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 import { InstagramIcon } from "@/components/icons";
 import { Reveal } from "@/components/ui/Reveal";
-import { store } from "@/config/store";
 
 export function InstagramCta({ settings }: { settings: StoreSettings }) {
   return (
