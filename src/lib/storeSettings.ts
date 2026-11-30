@@ -31,6 +31,6 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     if (key === "hours") continue;
     if (typeof raw[key] === "string") (settings as unknown as Record<string, unknown>)[key] = raw[key];
   }
-  if (Array.isArray(raw.hours) && raw.hours.length === 7) settings.hours = raw.hours;
+  if (Array.isArray(raw.hours) && raw.hours.length > 0) settings.hours = raw.hours;
   return settings;
 }
