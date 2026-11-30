@@ -21,3 +21,19 @@ jobs:
         env:
           CATALOG_SOURCE: mock
           NEXT_TELEMETRY_DISABLED: "1"
+      - name: Verificar rotas públicas
+        run: |
+          npm start >/tmp/streetmob-next.log 2>&1 &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          for route in / /modelos /modelos/neon-gts-2000 /contato /favoritos /admin/login; do
+            echo "Verificando $route"
+            curl --fail --silent --show-error "http://localhost:3000$route" >/dev/null
+          done
+        env:
+          CATALOG_SOURCE: mock
+          NEXT_TELEMETRY_DISABLED: "1"
