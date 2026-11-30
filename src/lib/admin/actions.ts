@@ -149,7 +149,7 @@ function storagePath(url: string): string | null {
     if (!parsed.pathname.startsWith(prefix)) return null;
     const path = decodeURIComponent(parsed.pathname.slice(prefix.length));
     // Só arquivos criados pelo upload do painel; nunca remover fotos antigas ou externas.
-    return /^(produtos|banners)\/\d{4}\/[0-9a-f-]{36}\.webp$/i.test(path) ? path : null;
+    return /^(produtos|banners)\/\d{4}\/[0-9a-f-]{36}\.(?:webp|png|jpe?g)$/i.test(path) ? path : null;
   } catch {
     return null;
   }
