@@ -29,7 +29,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {supabaseEnv() ? (
-          children
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-graphite" aria-label="Carregando painel administrativo" />}>
+            {children}
+          </Suspense>
         ) : (
           <div className="mx-auto max-w-lg rounded-2xl border border-signal/40 bg-signal/10 p-6 text-chalk">
             <h1 className="display text-3xl">Painel ainda não conectado</h1>
