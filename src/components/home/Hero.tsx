@@ -7,7 +7,7 @@ import { whatsappLink } from "@/lib/format";
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 
 /**
- * GT-S: fotografia oficial LAF quando não houver imagem real cadastrada no painel.
+ * GT-S: fotografia real oficial LAF quando não houver imagem autêntica cadastrada no painel.
  * A animação envolve o contêiner e não modifica a fotografia do veículo.
  */
 export function Hero({ settings, photo, model }: { settings: StoreSettings; photo?: string; model?: string }) {
@@ -45,8 +45,9 @@ export function Hero({ settings, photo, model }: { settings: StoreSettings; phot
           </p>
         </div>
 
-        <div className="hero-gts-enter relative mx-auto w-full max-w-[700px] lg:max-w-none">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[22px] border border-white/10 bg-[#f0f1ee] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
+        <div className="hero-gts-stage relative mx-auto w-full max-w-[700px] lg:max-w-none">
+          <div className="hero-gts-frame relative isolate aspect-[5/4] overflow-hidden rounded-[22px] border border-white/10 bg-[#e8ebe8] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
+            <div aria-hidden="true" className="hero-gts-backlight pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_62%_70%,rgb(143_227_58/0.13),transparent_58%)]" />
             <Image
               src={image}
               alt={`${displayName} — fotografia real do modelo elétrico`}
@@ -54,11 +55,12 @@ export function Hero({ settings, photo, model }: { settings: StoreSettings; phot
               priority
               sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 50vw, 100vw"
               quality={80}
-              className="object-contain"
+              className="hero-gts-machine object-contain"
             />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/5" />
+            <div aria-hidden="true" className="hero-gts-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/10" />
           </div>
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="hero-gts-caption mt-4 flex items-center justify-between gap-3">
             <p className="min-w-0 truncate text-sm text-[#abb6ac]">
               {`Em destaque · ${displayName}`}
             </p>
