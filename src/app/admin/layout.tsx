@@ -15,8 +15,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-svh flex-col bg-ink">
       <header className="sticky top-0 z-40 border-b border-steel/70 bg-carbon/95 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/admin" className="flex items-center gap-2.5">
+        <div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0">
+          <Link href="/admin" className="flex min-w-0 items-center gap-2.5">
             <Image src="/img/logo.png" alt="" width={36} height={36} className="size-9 rounded-full" />
             <span className="display text-xl">
               PAINEL <span className="text-volt">STREETMOB</span>
