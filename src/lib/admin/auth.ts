@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { createSupabaseServer } from "@/lib/supabase/server";
 
@@ -9,6 +10,9 @@ import { createSupabaseServer } from "@/lib/supabase/server";
  * página e ação do painel. (O banco também confere isso pelo RLS.)
  */
 export async function requireAdmin() {
+  // Sempre na hora da visita (nunca pré-carregado): a sessão e a validade do
+  // login dependem do momento exato.
+  await connection();
   const supabase = await createSupabaseServer();
   if (!supabase) redirect("/admin/login");
 

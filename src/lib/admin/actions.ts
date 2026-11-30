@@ -33,20 +33,23 @@ function friendly(message: string, code?: string): string {
 
 // ---------- Login ------------------------------------------------------------
 
-export async function signIn(_prev: string | null, formData: FormData): Promise<string | null> {
+/** Resultado do login: a mensagem de erro e o e-mail digitado (para não apagar o campo). */
+export type SignInState = { error: string | null; email: string };
+
+export async function signIn(_prev: SignInState, formData: FormData): Promise<SignInState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return "Preencha o e-mail e a senha.";
+  if (!email || !password) return { error: "Preencha o e-mail e a senha.", email };
 
   const supabase = await createSupabaseServer();
-  if (!supabase) return "O painel ainda não foi ligado ao banco (Supabase).";
+  if (!supabase) return { error: "O painel ainda não foi ligado ao banco (Supabase).", email };
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.user) return "E-mail ou senha incorretos.";
+  if (error || !data.user) return { error: "E-mail ou senha incorretos.", email };
 
   if ((data.user.app_metadata as { role?: string })?.role !== "admin") {
     await supabase.auth.signOut();
-    return "Este e-mail não tem acesso ao painel. Peça para liberarem o acesso de administrador.";
+    return { error: "Este e-mail não tem acesso ao painel. Peça para liberarem o acesso de administrador.", email };
   }
   redirect("/admin");
 }

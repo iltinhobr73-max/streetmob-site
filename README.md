@@ -12,6 +12,26 @@ Motion (animações), Lenis (scroll suave), Embla (carrosséis) e lucide-react (
 
 ---
 
+## Painel administrativo (`/admin`)
+
+O dono da loja cadastra produtos, fotos, preços e banners em **`/admin`** (ex.:
+`https://seu-site.vercel.app/admin`). O que ele salva aparece no site na hora.
+O painel usa o **Supabase** (banco, login e fotos).
+
+**Ligar o banco (uma vez):**
+1. Supabase → **SQL Editor** → cole todo o `supabase/schema.sql` → **Run**.
+2. Na Vercel/Netlify, cadastre as variáveis `CATALOG_SOURCE=supabase`,
+   `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e faça um novo deploy.
+
+**Dar acesso a alguém:** Supabase → **Authentication → Users → Add user → Create new user**
+(marque *Auto Confirm User*) e depois, no **SQL Editor**:
+
+```sql
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb where email = 'EMAIL@DA-PESSOA';
+```
+
+Só quem tem esse acesso consegue entrar e alterar dados (a regra fica no próprio banco).
+
 ## Rodar no computador
 
 Requer **Node.js 20.9 ou mais recente**.

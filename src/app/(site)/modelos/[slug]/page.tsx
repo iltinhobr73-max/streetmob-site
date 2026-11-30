@@ -21,6 +21,9 @@ import { productJsonLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const products = await getProducts();
+  // Com Cache Components a lista não pode ser vazia (ex.: banco recém-criado,
+  // sem produtos). O item de reserva não existe no banco e cai no "não encontrado".
+  if (!products.length) return [{ slug: "__sem-produtos__" }];
   return products.map((p) => ({ slug: p.slug }));
 }
 
