@@ -7,12 +7,12 @@ import { whatsappLink } from "@/lib/format";
 import type { StoreSettings } from "@/lib/storeSettingsDefaults";
 
 /**
- * Foto real da Streetmob, nunca imagens geradas ou do catálogo de demonstração.
- * Um produto real pode assumir o destaque quando publicado pelo painel.
+ * GT-S: fotografia oficial LAF quando não houver imagem real cadastrada no painel.
+ * A animação envolve o contêiner e não modifica a fotografia do veículo.
  */
 export function Hero({ settings, photo, model }: { settings: StoreSettings; photo?: string; model?: string }) {
-  const image = photo || "/img/loja.jpg";
-  const isVehicle = Boolean(photo && model);
+  const image = photo || "https://www.lafbrasil.com.br/_next/image?q=90&url=%2Fmodelos%2Fscooters%2Ffotos%2Fgt-s-lateral-v2.webp&w=3840";
+  const displayName = model || "LAF GT-S";
 
   return (
     <section aria-labelledby="hero-titulo" className="relative isolate overflow-hidden bg-[#0c100e]">
@@ -45,22 +45,22 @@ export function Hero({ settings, photo, model }: { settings: StoreSettings; phot
           </p>
         </div>
 
-        <div className="hero-photo-enter relative mx-auto w-full max-w-[700px] lg:max-w-none">
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[22px] border border-white/10 bg-[#1c211e] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
+        <div className="hero-gts-enter relative mx-auto w-full max-w-[700px] lg:max-w-none">
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[22px] border border-white/10 bg-[#f0f1ee] sm:aspect-[6/4] lg:aspect-[5/5] xl:aspect-[6/5]">
             <Image
               src={image}
-              alt={isVehicle ? `${model} — veículo real do catálogo Streetmob` : "Showroom real da Streetmob com veículos elétricos"}
+              alt={`${displayName} — fotografia real do modelo elétrico`}
               fill
               priority
               sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 50vw, 100vw"
-              quality={85}
-              className={isVehicle ? "object-contain" : "object-cover"}
+              quality={80}
+              className="object-contain"
             />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/5" />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
             <p className="min-w-0 truncate text-sm text-[#abb6ac]">
-              {isVehicle ? `Em destaque · ${model}` : "Conheça o espaço da Streetmob"}
+              {`Em destaque · ${displayName}`}
             </p>
             <Link href="/modelos" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#a1eb62] transition-colors hover:text-white">
               Ver catálogo <ArrowUpRight size={16} aria-hidden="true" />
