@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Streetmob: site para clientes
 
-## Getting Started
+Site da **Streetmob** (bicicletas, scooters e motinhas elétricas em Pedro Leopoldo / MG).
+Catálogo com filtros, página de cada modelo, favoritos e contato direto pelo WhatsApp.
 
-First, run the development server:
+O **painel administrativo é outro projeto**. Este site apenas **lê** o catálogo.
+Hoje ele roda com dados de exemplo. Para ligar ao banco do painel, veja
+**[COMO-CONECTAR-O-BANCO.md](./COMO-CONECTAR-O-BANCO.md)**.
+
+**Tecnologias:** Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4,
+Motion (animações), Lenis (scroll suave), Embla (carrosséis) e lucide-react (ícones).
+
+---
+
+## Rodar no computador
+
+Requer **Node.js 20.9 ou mais recente**.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # desenvolvimento: http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Versão de produção:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Verificações de código:
 
-## Learn More
+```bash
+npm run lint
+npx tsc --noEmit
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Variáveis de ambiente
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Nenhuma é obrigatória: sem elas, o site usa os dados de exemplo.
+Veja todas, explicadas, em [`.env.example`](./.env.example).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variável                               | Para quê                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `CATALOG_SOURCE`                       | `mock` (exemplo, padrão) ou `supabase` (banco do painel)                  |
+| `NEXT_PUBLIC_SUPABASE_URL`             | URL do projeto Supabase                                                   |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave **pública** do Supabase (ou `NEXT_PUBLIC_SUPABASE_ANON_KEY`)        |
+| `NEXT_PUBLIC_SITE_URL`                 | Domínio próprio (ex.: `https://www.streetmob.com.br`). Opcional na Vercel/Netlify |
 
-## Deploy on Vercel
+## Como trocar textos, logo, vídeo e fotos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| O que                                               | Onde                                                     |
+| --------------------------------------------------- | -------------------------------------------------------- |
+| WhatsApp, Instagram, mapa, horários, slogans, diferenciais | **`src/config/store.ts`** (tudo da loja fica aqui)  |
+| Logo                                                | `public/img/logo.png` (quadrado, fundo transparente, ideal ≥ 512 px) |
+| Foto da loja                                        | `public/img/loja.jpg` (paisagem, ideal ≥ 1600 px de largura) |
+| Imagem de compartilhamento (WhatsApp/Facebook)      | `public/img/og.jpg` (1200 × 630)                         |
+| Ícone da aba do navegador                           | `src/app/icon.png` e `src/app/apple-icon.png`            |
+| Vídeo de abertura                                   | `public/video/intro.mp4` + `public/video/intro.webm`     |
+| Imagem do fim do vídeo (e para quem desativa animações) | `public/video/poster.jpg`                            |
+| Cores e fontes                                      | `src/app/globals.css` (bloco `@theme`) e `src/app/layout.tsx` |
+| Produtos e banners de exemplo                       | `src/lib/catalog/mockSource.ts` (só enquanto não houver banco) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Trocando o vídeo de abertura
+
+O vídeo toca **uma vez, sem som, e para no último quadro**. Por isso, o último quadro
+deve ser uma imagem bonita e sem texto (o texto do site é colocado por cima). Ele é
+vertical (9:16): no celular ocupa a tela toda e no computador aparece em uma coluna à direita.
+
+Com o [ffmpeg](https://ffmpeg.org/) instalado (troque `NOVO.mp4` pelo arquivo novo e
+`3.3` pela duração desejada, em segundos):
+
+```bash
+ffmpeg -i NOVO.mp4 -t 3.3 -an -c:v libx264 -pix_fmt yuv420p -crf 24 -preset slow -movflags +faststart public/video/intro.mp4
+```
+
+```bash
+ffmpeg -i NOVO.mp4 -t 3.3 -an -c:v libvpx-vp9 -b:v 0 -crf 36 public/video/intro.webm
+```
+
+```bash
+ffmpeg -sseof -0.1 -i public/video/intro.mp4 -frames:v 1 -q:v 3 public/video/poster.jpg
+```
+
+Mantenha cada arquivo de vídeo abaixo de ~3 MB.
+
+## Publicar
+
+### Vercel
+
+1. Suba este projeto para um repositório no GitHub.
+2. Em [vercel.com](https://vercel.com), **Add New → Project** e importe o repositório
+   (Next.js é detectado sozinho).
+3. Em **Settings → Environment Variables**, adicione as variáveis que for usar.
+4. **Deploy**. O domínio de produção é detectado sozinho para os links do WhatsApp.
+
+> Atenção: o plano grátis (Hobby) da Vercel é só para uso **não comercial**. Para o site
+> de uma loja, use o plano Pro ou a Netlify.
+
+### Netlify
+
+1. Em [netlify.com](https://netlify.com), **Add new site → Import an existing project** e
+   escolha o repositório. O Next.js é detectado e configurado sozinho.
+2. Em **Site configuration → Environment variables**, adicione as variáveis.
+3. **Deploy**. O endereço do site (`URL`) é detectado sozinho.
+
+Usando domínio próprio, defina `NEXT_PUBLIC_SITE_URL` com ele.
+
+## Estrutura
+
+```
+src/
+├── app/                 páginas (/, /modelos, /modelos/[slug], /contato, /favoritos), SEO
+├── components/
+│   ├── catalog/         catálogo com filtros e favoritos
+│   ├── home/            seções da página inicial (abertura com vídeo, categorias…)
+│   ├── layout/          cabeçalho, rodapé, WhatsApp flutuante, scroll suave
+│   ├── product/         card, galeria, preço, ficha técnica, compartilhar
+│   ├── seo/             dados estruturados (schema.org)
+│   ├── store/           horário de funcionamento e selo aberto/fechado
+│   └── ui/              animações de entrada, linhas de LED, títulos
+├── config/store.ts      TODOS os dados da loja
+└── lib/
+    ├── catalog/         acesso aos dados (ver COMO-CONECTAR-O-BANCO.md)
+    ├── favorites.ts     favoritos salvos no navegador
+    ├── format.ts        preço em R$ e links do WhatsApp
+    ├── hours.ts         aberto/fechado no fuso de São Paulo
+    └── seo.ts           dados estruturados para o Google
+```
+
+## Acessibilidade e movimento
+
+O site respeita a opção **"reduzir movimento"** do celular ou computador. Com ela ativada,
+o vídeo dá lugar à imagem estática e o scroll suave, o parallax, a inclinação dos cards e
+a troca automática de banners são desligados.
