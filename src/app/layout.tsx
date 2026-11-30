@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getStoreSettings();
   const description = `${settings.description}. Veja os modelos, preços e fale com ${settings.name} pelo WhatsApp.`;
   return {
-  metadataBase: new URL(store.siteUrl),
+    metadataBase: new URL(store.siteUrl),
   title: {
     default: `${settings.name} | Mobilidade elétrica`,
     template: `%s | ${settings.name}`,
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Streetmob | Mobilidade elétrica em Pedro Leopoldo",
+    title: `${settings.name} | Mobilidade elétrica`,
     description,
     images: ["/img/og.jpg"],
   },
